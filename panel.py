@@ -13,7 +13,6 @@ from urllib.parse import parse_qs, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import loker  # db(), block(), hours() dipakai ulang supaya pratinjau = isi pesan asli
-import resume_ats
 
 CONF, DBP = os.path.join(HERE, "config.json"), os.path.join(HERE, "loker.db")
 QUEUE, WEB = os.path.join(HERE, "out", "queue.json"), os.path.join(HERE, "web")
@@ -32,7 +31,7 @@ ALL_SOURCES = list(loker.HTTP_PULLERS.keys())
 PY = sys.executable or "python3"
 
 DEFAULT_CONF = {
-    "allowedJids": [], "testJids": [], "maxPerRun": 3, "delayMinSec": 45, "delayMaxSec": 90,
+    "allowedJids": [], "testJids": [], "groupMeta": {}, "maxPerRun": 3, "delayMinSec": 45, "delayMaxSec": 90,
     "browser": ["LokerShare", "chrome", "1.0"], "lang": "en", "query": "", "limit": 10,
     "minScore": 40, "maxAgeH": 336, "remoteOnly": False, "maxForeignPerRun": 2, "port": 8765,
     "enabledSources": list(loker.DEFAULT_SOURCES),
@@ -206,6 +205,21 @@ def patch_conf(body):
                         else:
                             buang.append(f"{kk} harus berupa angka")
                 cfg["ai"] = ai
+            elif k == "groupMeta" and isinstance(v, dict):
+                gm = dict(cfg.get("groupMeta") or {})
+                for jid, info in v.items():
+                    if not GROUP_RE.match(str(jid)):
+                        continue
+                    if info is None:
+                        gm.pop(jid, None)
+                    elif isinstance(info, dict):
+                        alias = re.sub(r"\s+", " ", str(info.get("alias") or "")).strip()[:50]
+                        note = re.sub(r"\s+", " ", str(info.get("note") or "")).strip()[:100]
+                        if alias or note:
+                            gm[jid] = {"alias": alias, "note": note}
+                        else:
+                            gm.pop(jid, None)
+                cfg["groupMeta"] = gm
             elif k == "lang":
                 lv = str(v or "").strip().lower()
                 if lv in ("en", "id"):
@@ -1071,13 +1085,15 @@ def queue_view():
                 rows[r["key"]] = dict(r)
         finally:
             conn.close()
+    lang = load_conf().get("lang", "en")
     alive = []
     for i in items:
         r = rows.get(i["key"])
         if not r or r.get("shared_ts"):
             # Loker sudah dikirim atau dihapus dari DB -> tidak ditampilkan lagi di Antrean Kirim
             continue
-        i["age"] = loker.hours(r)
+        i["age"] = loker.hours(r, lang)
+        i["text"] = loker.block(r, lang)
         all_f = [f for f in (r.get("flags") or "").split(",") if f]
         r_clean = {k: v for k, v in r.items() if k != "flags"}
         i.update(r_clean)
@@ -1269,12 +1285,6 @@ class H(BaseHTTPRequestHandler):
                 return self._ok(open(os.path.join(WEB, "index.html"), "rb").read(), "text/html; charset=utf-8")
             if u.path == "/api/state":
                 return self._ok(status())
-            if u.path == "/api/analytics":
-                conn = loker.db()
-                try:
-                    return self._ok(resume_ats.market_analytics(conn, loker))
-                finally:
-                    conn.close()
             if u.path == "/api/listings":
                 min_s, _ = _to_int(q.get("min", ["0"])[0], 0, 200, 0)
                 lim, _ = _to_int(q.get("limit", ["100"])[0], 1, 300, 100)
@@ -1299,6 +1309,12 @@ class H(BaseHTTPRequestHandler):
                 if not os.path.exists(QR_PNG):
                     return self._ok({"error": "belum ada kode QR"}, status_code=404)
                 return self._ok(open(QR_PNG, "rb").read(), "image/png")
+            if u.path in ("/hero-bg.jpg", "/hero-bg.png"):
+                p = os.path.join(WEB, u.path.lstrip("/"))
+                if not os.path.exists(p):
+                    return self._ok({"error": "gambar tidak ditemukan"}, status_code=404)
+                ctype = "image/jpeg" if p.endswith(".jpg") else "image/png"
+                return self._ok(open(p, "rb").read(), ctype)
         except Exception as ex:
             return self._ok({"error": f"{type(ex).__name__}: {ex}"})
         self._ok({"error": "tidak ada"}, status_code=404)
@@ -1376,34 +1392,6 @@ class H(BaseHTTPRequestHandler):
                     dry=bool(body.get("dry", True)),
                     keep_shared=bool(body.get("keep_shared", True)),
                 ))
-            if u.path == "/api/resume/parse_docx":
-                txt = resume_ats.extract_docx_text(body.get("data") or "")
-                return self._ok({"ok": True, "text": txt})
-            if u.path == "/api/resume/analyze":
-                conn = loker.db()
-                try:
-                    return self._ok(resume_ats.analyze_resume(
-                        conn, loker, body.get("text") or "",
-                        filename=str(body.get("filename") or ""),
-                        pages=int(body.get("pages") or 1),
-                        jd_text=str(body.get("jd") or ""),
-                        use_ai=bool(body.get("useAi")),
-                        lang=str(body.get("lang") or "en"),
-                        ai_profile=body.get("aiProfile") if isinstance(body.get("aiProfile"), dict) else None,
-                    ))
-                finally:
-                    conn.close()
-            if u.path == "/api/resume/ai":
-                conn = loker.db()
-                try:
-                    return self._ok(resume_ats.ai_resume_review(
-                        conn, loker, body.get("text") or "",
-                        int(body.get("atsScore") or 0),
-                        list(body.get("missingSkills") or []),
-                        lang=str(body.get("lang") or "en"),
-                    ))
-                finally:
-                    conn.close()
             if u.path == "/api/quit":
                 listen_stop()
                 threading.Thread(target=lambda: (print("panel ditutup dari UI", flush=True),

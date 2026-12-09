@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>qo-job — Job Aggregator &amp; WhatsApp Bot</title>
+<title>job-bot — IT Job Aggregator &amp; WhatsApp Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-.lang-sw{display:inline-flex;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#f9fafb}
-.lang-sw button{border:0;background:transparent;padding:4px 8px;font:600 11px/1.2 inherit;color:#6b7280;cursor:pointer}
-.lang-sw button.sel{background:#111827;color:#fff}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-@media(max-width:760px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lang-sw{display:inline-flex;border:0;border-radius:999px;overflow:hidden;background:#f1f5f9;padding:3px;gap:2px}
+.lang-sw button{border:0;background:transparent;padding:5px 10px;border-radius:999px;font:600 11px/1.1 inherit;color:#475569;cursor:pointer;transition:.14s}
+.lang-sw button.sel{background:#111827;color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.18)}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:clamp(10px,1.1vw,16px)}
 .kpi{background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .kpi .k-lbl{font-size:11.5px;color:#6b7280;font-weight:500}
 .kpi .k-val{font-size:21px;font-weight:700;letter-spacing:-.02em;color:#111827;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -44,10 +46,18 @@
 .ai-sec{background:#fff;border:1px solid #eef0f6;border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.5}
 .ai-sec h3{margin:0 0 6px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ai-sec ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px;color:#374151}
-.match-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(max-width:860px){.match-grid{grid-template-columns:1fr}}
-.match-card{border:1px solid #e5e7eb;border-radius:10px;padding:12px 13px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:border-color .14s,box-shadow .14s}
-.match-card:hover{border-color:#cbd5e1;box-shadow:0 3px 10px rgba(15,23,42,.05)}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:clamp(12px,1.2vw,16px)}
+.match-card{
+  border:1px solid rgba(255,255,255,1);border-radius:20px;padding:16px 18px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(12px);
+  box-shadow:0 12px 30px rgba(25,65,125,.08),0 1px 2px rgba(15,23,42,.03);
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  transition:transform .14s,box-shadow .14s;
+}
+.match-card:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(25,65,125,.12)}
+.jobs-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px}
+.jobs-toolbar h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px;color:#0f172a}
+.jobs-sentinel{height:28px;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#475569;font-weight:600}
 .match-title{font-size:13px;font-weight:700;color:#111827;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .match-pct{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap;flex:none}
 .match-pct.mid{background:#fef3c7;color:#b45309;border-color:#fde68a}
@@ -55,7 +65,283 @@
 .seg button{border:0;background:transparent;padding:4px 9px;font:600 11.5px/1.2 inherit;color:#6b7280;cursor:pointer;transition:.12s}
 .seg button.sel{background:#111827;color:#fff}
 .ok-banner{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12px;font-weight:500}
+/* ONBOARDING WIZARD, QUICK-OPS STRIP & MULTI-GROUP MANAGER */
+.ob-card{background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(245,248,255,.95));border:1px solid rgba(199,210,254,.9)}
+.ob-bar{height:6px;border-radius:999px;background:#e5e7eb;overflow:hidden;margin:8px 0 14px}
+.ob-bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#2563eb);transition:width .25s}
+.ob-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1020px){.ob-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.ob-steps{grid-template-columns:1fr}}
+.ob-step{
+  border:1px solid #e5e7eb;border-radius:16px;padding:12px 13px;background:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+}
+.ob-step.done{border-color:#a7f3d0;background:#f7fef9}
+.ob-step.curr{border-color:#93c5fd;box-shadow:0 6px 18px rgba(37,99,235,.09)}
+.ob-num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;background:#f1f5f9;color:#475569;flex:none}
+.ob-step.done .ob-num{background:#10b981;color:#fff}
+.ob-step.curr .ob-num{background:#111827;color:#fff}
+.ops-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@container work (max-width:680px){.ops-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container work (max-width:380px){.ops-strip{grid-template-columns:1fr}}
+.ops-tile{
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.98);border-radius:16px;padding:11px 14px;
+  box-shadow:0 8px 24px rgba(25,65,125,.06);
+  display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;transition:transform .12s,box-shadow .12s;min-width:0;
+}
+.ops-tile:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(25,65,125,.1)}
+.ops-tile .ot-l{font-size:11px;color:#64748b;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-tile .ot-v{font-size:19px;font-weight:700;color:#0f172a;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-tile .ot-s{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.grp-card{
+  border:1px solid #e5e7eb;border-radius:18px;padding:14px 16px;background:#fff;
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 18px rgba(15,23,42,.04);
+}
+.grp-card.main{border-color:#a7f3d0;background:linear-gradient(180deg,#ffffff 0%,#f7fef9 100%)}
+.grp-card.test{border-color:#fde68a;background:linear-gradient(180deg,#ffffff 0%,#fffdf5 100%)}
+.grp-dir{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.grp-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;
+  border:1px solid #e5e7eb;background:#fff;transition:border-color .12s;
+}
+.grp-row:hover{border-color:#cbd5e1}
+.grp-row.active{border-color:#a7f3d0;background:#f7fef9}
+.grp-row.test{border-color:#fde68a;background:#fffdf5}
 .day-bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:12px}
+
+/* FULL-VIEWPORT FLUID LAYOUT */
+#v-dash{width:100%}
+.nx-canvas{
+  position:relative;border-radius:24px;padding:4px 0 24px;
+  transition:box-shadow .18s;
+}
+.nx-canvas.drag{box-shadow:0 0 0 3px rgba(59,130,246,.35);background:rgba(239,246,255,.35)}
+.nx-inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:clamp(16px,1.8vh,26px)}
+.nx-serif{font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.01em}
+
+/* Floating Pill Navbar */
+.nx-nav{
+  background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border-radius:999px;padding:7px 9px 7px 16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  box-shadow:0 10px 30px rgba(30,64,120,.07),0 1px 2px rgba(15,23,42,.04);
+  border:1px solid rgba(255,255,255,.95);
+}
+.nx-brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#111827}
+.nx-brand-ic{width:26px;height:26px;border-radius:8px;background:#111827;color:#fff;display:grid;place-items:center;flex:none}
+.nx-brand-ic svg{width:14px;height:14px}
+.nx-brand-t{font-size:21px;line-height:1;color:#111827}
+.nx-tabs{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.nx-tabs::-webkit-scrollbar{display:none}
+.nx-tabs button{
+  border:0;background:transparent;padding:7px 12px;border-radius:999px;white-space:nowrap;flex:none;
+  font:500 12.5px/1 'Plus Jakarta Sans',sans-serif;color:#64748b;cursor:pointer;transition:.14s;
+}
+.nx-tabs button:hover{color:#111827;background:rgba(15,23,42,.04)}
+.nx-tabs button.sel{color:#111827;font-weight:700;background:rgba(15,23,42,.05)}
+.nx-nav-r{display:flex;align-items:center;gap:8px}
+.nx-pill-sw{display:inline-flex;background:#f1f5f9;border-radius:999px;padding:3px;gap:2px}
+.nx-pill-sw button{
+  border:0;background:transparent;padding:6px 13px;border-radius:999px;
+  font:600 11.5px/1 'Plus Jakarta Sans',sans-serif;color:#475569;cursor:pointer;transition:.14s;
+}
+.nx-pill-sw button.sel{background:#111827;color:#fff;box-shadow:0 2px 6px rgba(15,23,42,.2)}
+.nx-ico-btn{
+  width:34px;height:34px;border-radius:50%;border:0;background:#111827;color:#fff;
+  display:grid;place-items:center;cursor:pointer;transition:.15s;flex:none;
+}
+.nx-ico-btn:hover:not(:disabled){background:#1f2937;transform:scale(1.04)}
+.nx-ico-btn:disabled{opacity:.5;cursor:wait}
+.nx-ico-btn svg{width:15px;height:15px}
+
+/* Greeting Row — Fluid */
+.nx-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px}
+.nx-greet{display:flex;align-items:center;gap:12px;flex:1 1 200px}
+.nx-avatar{
+  width:clamp(40px,3vw,48px);height:clamp(40px,3vw,48px);border-radius:50%;
+  background:linear-gradient(135deg,#fb7a47 0%,#f05a28 100%);
+  color:#fff;display:grid;place-items:center;flex:none;
+  box-shadow:0 6px 16px rgba(240,90,40,.28);
+}
+.nx-avatar svg{width:20px;height:20px}
+.nx-greet-t{font-size:clamp(28px,2.5vw,40px);line-height:1.05;color:#111827}
+.nx-center-lbl{font-size:clamp(14px,1.1vw,16.5px);font-weight:600;color:#1e293b;text-align:center;flex:0 1 auto}
+.nx-head-r{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;flex:1 1 200px}
+.nx-mini-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.72);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.9);font-size:12px;font-weight:600;color:#1e293b;
+}
+
+/* Signature Fluid 3-Column Hero Grid (Container-Query Responsive!) */
+.nx-grid{
+  display:grid;
+  grid-template-columns:clamp(230px,22%,340px) minmax(0,1fr) clamp(245px,24%,360px);
+  gap:clamp(18px,2.2vw,38px);
+  align-items:start;
+}
+
+/* Left Column */
+.nx-left{display:flex;flex-direction:column;gap:clamp(18px,2vh,26px);min-width:0}
+.nx-proj{
+  display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;
+  background:rgba(255,255,255,.62);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.88);cursor:pointer;transition:.15s;text-align:left;width:100%;
+}
+.nx-proj:hover{background:rgba(255,255,255,.85)}
+.nx-proj-ic{width:38px;height:38px;border-radius:50%;background:#fff;color:#eab308;display:grid;place-items:center;flex:none;box-shadow:0 3px 10px rgba(15,23,42,.06)}
+.nx-proj-ic svg{width:17px;height:17px}
+.nx-proj-txt{min-width:0;flex:1}
+.nx-proj-txt b{display:block;font-size:13px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-proj-txt span{display:block;font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.nx-hero-stat{padding:4px 4px 0}
+.nx-big-num{font-size:clamp(56px,4.8vw,88px);font-weight:400;line-height:.95;letter-spacing:-.045em;color:#0f172a;font-variant-numeric:tabular-nums}
+.nx-big-lbl{font-size:clamp(13.5px,1vw,16px);font-weight:500;color:#1e293b;margin-top:8px}
+.nx-big-sub{font-size:11.5px;color:#475569;margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.nx-yellow{
+  position:relative;border-radius:24px;padding:clamp(16px,1.5vw,22px) clamp(16px,1.5vw,22px) 28px;
+  background:linear-gradient(145deg,#ffda55 0%,#ffc324 100%);
+  box-shadow:0 16px 34px rgba(202,138,4,.2),inset 0 1px 0 rgba(255,255,255,.55);
+  color:#111827;margin-bottom:14px;
+}
+.nx-yellow-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.nx-yellow-h b{font-size:13.5px;font-weight:700}
+.nx-yellow-pill{
+  border:0;background:#fff;color:#111827;border-radius:999px;padding:4px 10px;
+  font:600 11px/1.2 'Plus Jakarta Sans',sans-serif;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.08);transition:.14s;
+}
+.nx-yellow-pill:hover{transform:translateY(-1px)}
+.nx-yellow-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.nx-yellow-stats b{display:block;font-size:clamp(21px,1.8vw,28px);font-weight:600;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.nx-yellow-stats span{display:block;font-size:10.5px;color:rgba(17,24,39,.72);margin-top:3px;font-weight:500}
+.nx-float-btn{
+  position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(15,23,42,.08);
+  background:#fff;color:#111827;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 6px 18px rgba(15,23,42,.12);transition:.15s;
+}
+.nx-float-btn:hover{transform:translateX(-50%) scale(1.07)}
+.nx-float-btn svg{width:14px;height:14px}
+
+/* Center White Floating Cards — Adaptive Grid (1 col on laptop/mobile -> 2-3 cols on large screens!) */
+.nx-mid{display:flex;flex-direction:column;gap:14px;min-width:0;container-type:inline-size;container-name:mid}
+.nx-cards-grid{display:grid;grid-template-columns:1fr;gap:clamp(12px,1.2vw,16px)}
+@container mid (min-width: 780px){
+  .nx-cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container mid (min-width: 1260px){
+  .nx-cards-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.nx-card{
+  background:rgba(255,255,255,.96);border-radius:22px;padding:clamp(16px,1.4vw,22px) clamp(18px,1.6vw,24px);
+  box-shadow:0 14px 34px rgba(25,65,125,.08),0 1px 2px rgba(15,23,42,.03);
+  border:1px solid rgba(255,255,255,1);
+  display:flex;flex-direction:column;justify-content:space-between;
+  animation:nxRise .36s cubic-bezier(.22,1,.36,1) both;
+}
+.nx-glass-card{
+  border-radius:22px;padding:16px 18px;
+  background:rgba(255,255,255,.68);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 30px rgba(25,65,125,.07);
+}
+.nx-glass-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12.5px;font-weight:700;color:#0f172a}
+.nx-wide-only{display:none}
+@media(min-width:1440px) and (min-height:840px){
+  .nx-wide-only{display:block}
+}
+.nx-card:nth-child(2){animation-delay:.05s}
+.nx-card:nth-child(3){animation-delay:.1s}
+@keyframes nxRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.nx-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.nx-card-title{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.nx-card-title svg{width:17px;height:17px;color:#334155;flex:none}
+.nx-card-title b{font-size:15.5px;font-weight:600;color:#0f172a;line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx-status-pill{
+  padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;flex:none;
+}
+.nx-status-pill.ok{background:#22c55e;color:#fff}
+.nx-status-pill.warn{background:#facc15;color:#111827}
+.nx-status-pill.info{background:#3b82f6;color:#fff}
+.nx-meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:560px){.nx-meta-grid{grid-template-columns:1fr 1fr}}
+.nx-meta-col small{display:block;font-size:11px;color:#94a3b8;font-weight:500;margin-bottom:3px}
+.nx-meta-col span{display:block;font-size:12.5px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-card-f{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nx-cta{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;
+  font:600 12px/1 'Plus Jakarta Sans',sans-serif;text-decoration:none;cursor:pointer;border:0;transition:.14s;white-space:nowrap;
+}
+.nx-cta.soft{background:#f1f5f9;color:#0f172a}
+.nx-cta.soft:hover{background:#e2e8f0}
+.nx-cta.dark{background:#111827;color:#fff}
+.nx-cta.dark:hover{background:#1f2937}
+.nx-cta svg{width:13px;height:13px}
+.cl-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:32px;height:32px;padding:0 8px;border-radius:999px;border:1px solid rgba(15,23,42,.08);
+  background:#f1f5f9;color:#334155;cursor:pointer;transition:all .18s ease;flex:none;
+  font:600 11.5px/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap;
+}
+.cl-btn:hover:not(:disabled){background:#e0e7ff;color:#3730a3;border-color:#c7d2fe}
+.cl-btn svg.cl-ic{width:14px;height:14px}
+.cl-btn.loading{
+  background:#eef2ff;color:#4338ca;border-color:#c7d2fe;
+  padding:3px 11px 3px 5px;cursor:wait;
+}
+.cl-btn.done{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.cl-ring{width:22px;height:22px;position:relative;flex:none;display:grid;place-items:center}
+.cl-ring svg{width:22px;height:22px;transform:rotate(-90deg)}
+.cl-ring .cl-pct{position:absolute;font-size:7.5px;font-weight:700;color:#4338ca;font-variant-numeric:tabular-nums}
+.cl-txt{font-size:11px;font-weight:600;letter-spacing:-.01em}
+
+/* Right Column (Fast Fixes + Frosted Glass Dropzone) */
+.nx-right{display:flex;flex-direction:column;gap:clamp(16px,2vh,24px);min-width:0}
+.nx-cmd-h{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.nx-star{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);color:#eab308;display:grid;place-items:center;box-shadow:0 3px 10px rgba(15,23,42,.06)}
+.nx-star svg{width:14px;height:14px}
+.nx-cmd-h b{font-size:18px;font-weight:600;color:#0f172a;letter-spacing:-.02em}
+.nx-cmd-add{border:0;background:transparent;padding:2px 0;font:600 12px/1.3 'Plus Jakarta Sans',sans-serif;color:#475569;cursor:pointer;margin-bottom:8px;text-align:left}
+.nx-cmd-add:hover{color:#0f172a}
+.nx-cmd-list{display:flex;flex-direction:column}
+.nx-cmd-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 2px;border-top:1px solid rgba(15,23,42,.08);
+  background:transparent;border-left:0;border-right:0;border-bottom:0;
+  text-align:left;cursor:pointer;color:#1e293b;font:500 12.5px/1.42 'Plus Jakarta Sans',sans-serif;transition:.14s;
+}
+.nx-cmd-item:hover{color:#0f172a;padding-left:4px}
+.nx-cmd-item .tri{font-size:10px;color:#0f172a;flex:none;opacity:.8}
+
+.nx-dropcard{
+  position:relative;border-radius:24px;padding:18px 18px 28px;
+  background:rgba(255,255,255,.64);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 14px 34px rgba(25,65,125,.09);
+  cursor:pointer;transition:.16s;margin-bottom:16px;
+}
+.nx-dropcard:hover{background:rgba(255,255,255,.82);transform:translateY(-2px)}
+.nx-drop-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;background:#4c7cf5;color:#fff;font-size:11px;font-weight:600;margin-bottom:12px}
+.nx-drop-body{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nx-drop-title{font-size:27px;line-height:1.05;color:#0f172a}
+.nx-wave{display:flex;align-items:center;gap:3px;height:36px;flex:none}
+.nx-wave i{display:block;width:3px;border-radius:99px;background:linear-gradient(180deg,#60a5fa,#3b82f6);opacity:.85;animation:nxWave 1.6s ease-in-out infinite alternate}
+@keyframes nxWave{from{transform:scaleY(.45)}to{transform:scaleY(1)}}
+
+/* Sub-view surface cards */
+.nx-sub-card{
+  background:rgba(255,255,255,.96);border-radius:24px;padding:20px 22px;
+  box-shadow:0 14px 34px rgba(25,65,125,.08);border:1px solid rgba(255,255,255,1);
+}
+.nx-paste-drawer{
+  background:rgba(255,255,255,.96);border-radius:20px;padding:14px 16px;
+  box-shadow:0 12px 30px rgba(25,65,125,.09);border:1px solid rgba(255,255,255,1);
+}
 .day-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
 .day-col .d-val{font-size:10.5px;font-weight:600;color:#374151}
 .day-col .d-bar{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:#3b82f6;min-height:4px}
@@ -95,9 +381,9 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{
-  background:var(--bg);
+  background:url('/hero-bg.jpg') center bottom / cover no-repeat fixed, linear-gradient(180deg,#c5dffe 0%,#dceeff 55%,#eef6ff 100%);
   color:var(--ink);
-  font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  font:13.5px/1.45 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
   -webkit-font-smoothing:antialiased;
   font-variant-numeric:tabular-nums;
 }
@@ -105,81 +391,85 @@ button,input,select{font:inherit;color:inherit}
 svg{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
 
 /* 3-COLUMN APP SHELL */
-.app{display:flex;height:100vh;width:100vw;overflow:hidden}
+.app{display:flex;height:100vh;width:100vw;overflow:hidden;background:transparent}
 
-/* COLUMN 1: LEFT SIDEBAR */
+/* COLUMN 1: FROSTED GLASS LEFT SIDEBAR */
 .side-l{
   width:var(--left-w);flex:none;
-  background:var(--sidebar);
-  border-right:1px solid var(--line);
+  background:rgba(255,255,255,.58);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-right:1px solid rgba(255,255,255,.78);
   display:flex;flex-direction:column;
   z-index:20;
 }
 .brand{
-  height:var(--top-h);padding:0 14px;
-  display:flex;align-items:center;gap:9px;
-  border-bottom:1px solid var(--line-soft);
+  height:66px;padding:0 16px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(15,23,42,.06);
 }
 .logo{
-  width:28px;height:28px;border-radius:7px;
+  width:30px;height:30px;border-radius:9px;
   background:var(--pri);color:#fff;
   display:grid;place-items:center;flex:none;
+  box-shadow:0 4px 12px rgba(15,23,42,.18);
 }
 .logo svg{width:15px;height:15px}
 .brand-t{min-width:0}
-.brand-t b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
-.brand-t span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
-.dot{width:7px;height:7px;border-radius:99px;background:#d1d5db;display:inline-block;flex:none}
+.brand-t b{display:block;font-family:'Instrument Serif',Georgia,serif;font-size:21px;font-weight:400;letter-spacing:-.01em;line-height:1.05;color:#0f172a}
+.brand-t span{display:flex;align-items:center;gap:5px;font-size:11px;color:#475569;margin-top:1px}
+.dot{width:7px;height:7px;border-radius:99px;background:#cbd5e1;display:inline-block;flex:none}
 .dot.ok{background:var(--ok)}
 .dot.warn{background:var(--warn)}
 .dot.bad{background:var(--bad)}
 
-.nav{padding:10px 8px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
-.nav-sec{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--subtle);padding:10px 10px 4px}
+.nav{padding:12px 10px;display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.nav-sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#64748b;padding:12px 12px 5px}
 .nav button{
   display:flex;align-items:center;gap:9px;width:100%;
-  padding:8px 10px;border:0;border-radius:var(--rad-sm);
-  background:transparent;color:#374151;
+  padding:9px 12px;border:1px solid transparent;border-radius:999px;
+  background:transparent;color:#334155;
   font-size:13px;font-weight:500;text-align:left;cursor:pointer;
-  transition:background .12s,color .12s;
+  transition:background .14s,color .14s,box-shadow .14s;
 }
-.nav button:hover{background:#eef0f4;color:var(--ink)}
-.nav button.sel{background:#e8ecf2;color:var(--ink);font-weight:600}
-.nav button svg{color:#6b7280;width:16px;height:16px}
-.nav button.sel svg{color:var(--ink)}
+.nav button:hover{background:rgba(255,255,255,.55);color:#0f172a}
+.nav button.sel{background:rgba(255,255,255,.94);color:#0f172a;font-weight:700;border-color:rgba(255,255,255,1);box-shadow:0 6px 18px rgba(25,65,125,.08)}
+.nav button svg{color:#64748b;width:16px;height:16px}
+.nav button.sel svg{color:#0f172a}
 .nav-pill{
   margin-left:auto;font-size:11px;font-weight:600;
-  padding:1px 6px;border-radius:99px;
-  background:#e5e7eb;color:#374151;
+  padding:2px 7px;border-radius:99px;
+  background:rgba(15,23,42,.08);color:#334155;
 }
 .nav button.sel .nav-pill{background:var(--pri);color:#fff}
 
 .side-foot{
-  border-top:1px solid var(--line-soft);
-  padding:10px 12px;display:flex;flex-direction:column;gap:8px;
-  background:#f8f9fb;
+  border-top:1px solid rgba(15,23,42,.06);
+  padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+  background:rgba(255,255,255,.35);
 }
-.foot-sw{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#374151;cursor:pointer}
+.foot-sw{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#1e293b;cursor:pointer}
 .foot-sw span{display:flex;align-items:center;gap:7px;font-weight:500}
-.foot-sw svg{color:var(--muted);width:14px;height:14px}
+.foot-sw svg{color:#475569;width:14px;height:14px}
 
-/* COLUMN 2: CENTRAL WORKSPACE */
-.main-col{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+/* COLUMN 2: TRANSPARENT FULL-SKY FLUID WORKSPACE + FLOATING WHITE PILL TOPBAR */
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:transparent}
 .topbar{
-  height:var(--top-h);flex:none;
-  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--line);
-  padding:0 18px;display:flex;align-items:center;gap:10px;
+  min-height:54px;flex:none;
+  margin:14px clamp(14px,2.2vw,36px) 2px;
+  border-radius:999px;
+  background:rgba(255,255,255,.93);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.98);
+  box-shadow:0 10px 30px rgba(25,65,125,.08),0 1px 2px rgba(15,23,42,.04);
+  padding:6px 10px 6px 16px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
 }
 .menu-btn{display:none}
-.page-title{font-size:14.5px;font-weight:700;letter-spacing:-.015em;margin:0;white-space:nowrap}
-.spacer{flex:1}
+.page-title{font-size:14px;font-weight:700;letter-spacing:-.015em;margin:0;white-space:nowrap;color:#0f172a}
+.spacer{flex:1;min-width:4px}
 .chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .chip{
   display:inline-flex;align-items:center;gap:5px;
-  padding:3px 9px;border-radius:99px;
+  padding:3px 10px;border-radius:99px;
   font-size:11.5px;font-weight:600;
-  border:1px solid var(--line);background:#fff;color:#4b5563;
+  border:1px solid rgba(15,23,42,.09);background:rgba(255,255,255,.85);color:#334155;
   white-space:nowrap;
 }
 .chip svg{width:12px;height:12px}
@@ -187,11 +477,33 @@ svg{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
 .chip.off{background:var(--bad-bg);color:#991b1b;border-color:var(--bad-bd)}
 .chip.warn{background:var(--warn-bg);color:#92400e;border-color:var(--warn-bd)}
 
-.work{flex:1;overflow-y:auto;padding:16px 20px 32px}
-.work-in{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.work{flex:1;overflow-y:auto;padding:clamp(14px,1.6vh,24px) clamp(14px,2.2vw,36px) 36px;container-type:inline-size;container-name:work}
+.work-in{width:100%;max-width:none;margin:0;display:flex;flex-direction:column;gap:clamp(14px,1.5vw,22px)}
 
-/* STAGE: WORKSPACE + DOCKABLE MULTI-PANE TERMINAL (RIGHT OR BOTTOM FULL-WIDTH) */
-.stage{flex:1;min-width:0;min-height:0;display:flex;flex-direction:row;overflow:hidden}
+/* Container-Query Fluid Breakpoints (Adapts smoothly to screen size AND Activity dock open/close!) */
+@container work (min-width: 961px){
+  .nx-left,.nx-right{position:sticky;top:8px}
+}
+@container work (max-width: 960px){
+  .nx-grid{grid-template-columns:minmax(220px,34%) minmax(0,1fr);gap:18px}
+  .nx-right{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+}
+@container work (max-width: 720px){
+  .g2{grid-template-columns:1fr}
+  .ai-cols{grid-template-columns:1fr}
+}
+@container work (max-width: 640px){
+  .nx-grid{grid-template-columns:1fr;gap:16px}
+  .nx-right{grid-template-columns:1fr}
+  .nx-head{flex-direction:column;align-items:flex-start;gap:10px}
+  .nx-greet,.nx-head-r{flex:0 0 auto;width:100%}
+  .nx-center-lbl{text-align:left}
+  .nx-head-r{justify-content:flex-start}
+  .nx-meta-grid{grid-template-columns:1fr 1fr}
+}
+
+/* STAGE: WORKSPACE + FROSTED DOCKABLE MULTI-PANE TERMINAL */
+.stage{flex:1;min-width:0;min-height:0;display:flex;flex-direction:row;overflow:hidden;background:transparent}
 .stage.dock-bottom{flex-direction:column}
 
 .dock-resizer{
@@ -205,8 +517,8 @@ svg{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
 
 .side-r{
   width:var(--dock-w,356px);flex:none;
-  background:#f8f9fb;
-  border-left:1px solid var(--line);
+  background:rgba(255,255,255,.68);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border-left:1px solid rgba(255,255,255,.8);
   display:flex;flex-direction:column;
   overflow:hidden;z-index:20;
 }
@@ -214,13 +526,13 @@ svg{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
   width:100%!important;
   height:var(--dock-h,250px);
   border-left:0;
-  border-top:1px solid var(--line);
+  border-top:1px solid rgba(255,255,255,.8);
 }
 .stage.dock-closed > .side-r{display:none}
 
 .r-head{
-  height:40px;flex:none;padding:0 10px;
-  background:#fff;border-bottom:1px solid var(--line);
+  height:44px;flex:none;padding:0 12px;
+  background:rgba(255,255,255,.72);border-bottom:1px solid rgba(15,23,42,.06);
   display:flex;align-items:center;gap:5px;
 }
 .r-head b{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
@@ -285,31 +597,33 @@ svg{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
 .stage.dock-bottom .pane-pair > .pane-split{width:4px;height:auto;cursor:col-resize}
 body.resizing,body.resizing *{user-select:none!important}
 
-/* CARDS & LAYOUT */
+/* CARDS & LAYOUT — FLOATING GLASS CARDS ACROSS ALL VIEWS */
 .card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:var(--rad);padding:14px 16px;box-shadow:var(--sh);
+  background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.98);
+  border-radius:22px;padding:18px 20px;
+  box-shadow:0 12px 32px rgba(25,65,125,.07),0 1px 2px rgba(15,23,42,.03);
 }
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.card-h h2{margin:0;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:-.01em}
-.card-h h2 svg{color:#4b5563;width:16px;height:16px}
-.sub{font-size:12px;color:var(--muted)}
-.grid{display:grid;gap:14px}
+.card-h h2{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:-.015em;color:#0f172a}
+.card-h h2 svg{color:#475569;width:16px;height:16px}
+.sub{font-size:12px;color:#64748b}
+.grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.col{display:flex;flex-direction:column;gap:10px}
-.divider{height:1px;background:var(--line-soft);margin:12px 0}
+.col{display:flex;flex-direction:column;gap:12px}
+.divider{height:1px;background:rgba(15,23,42,.07);margin:12px 0}
 .hidden{display:none!important}
 
-/* BUTTONS */
+/* BUTTONS — ROUNDED PILLS */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:7px 12px;border-radius:var(--rad-sm);
-  border:1px solid var(--line);background:#fff;color:#1f2937;
+  padding:7px 14px;border-radius:999px;
+  border:1px solid rgba(15,23,42,.1);background:rgba(255,255,255,.92);color:#0f172a;
   font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;
-  transition:background .12s,border-color .12s,transform .04s;white-space:nowrap;
+  transition:background .14s,border-color .14s,transform .05s;white-space:nowrap;
 }
-.btn:hover:not(:disabled){background:#f3f4f6;border-color:#d1d5db}
+.btn:hover:not(:disabled){background:#f1f5f9;border-color:#cbd5e1}
 .btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.42;cursor:not-allowed}
 .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -320,19 +634,20 @@ body.resizing,body.resizing *{user-select:none!important}
 .btn.warn:hover:not(:disabled){background:#fef3c7}
 .btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .btn.bad:hover:not(:disabled){background:#b91c1c}
-.btn.soft{background:#f3f4f6;border-color:#e5e7eb}
-.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
-.btn.ghost:hover:not(:disabled){background:#f3f4f6;color:var(--ink)}
-.btn.sm{padding:5px 9px;font-size:12px}
+.btn.soft{background:#f1f5f9;border-color:transparent;color:#0f172a}
+.btn.soft:hover:not(:disabled){background:#e2e8f0}
+.btn.ghost{border-color:transparent;background:transparent;color:#475569}
+.btn.ghost:hover:not(:disabled){background:rgba(15,23,42,.06);color:#0f172a}
+.btn.sm{padding:6px 12px;font-size:12px}
 .btn.sm svg{width:13.5px;height:13.5px}
-.btn.xs{padding:3px 7px;font-size:11.5px;border-radius:6px}
+.btn.xs{padding:4px 10px;font-size:11.5px;border-radius:999px}
 .btn.xs svg{width:12px;height:12px}
-.btn.ico{padding:6px;width:30px;height:30px}
+.btn.ico{padding:6px;width:32px;height:32px;border-radius:50%}
 
 /* INPUTS & SWITCHES */
-.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:#4b5563;min-width:96px;flex:1}
+.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:#475569;min-width:96px;flex:1}
 input[type=text],input[type=number],input[type=password],input[type=time],select{
-  padding:7px 10px;border:1px solid var(--line);border-radius:var(--rad-sm);
+  padding:8px 12px;border:1px solid #e2e8f0;border-radius:12px;
   background:#fff;color:var(--ink);font-weight:400;outline:none;font-size:13px;
 }
 input:focus,select:focus{border-color:#6b7280;box-shadow:0 0 0 3px rgba(17,24,39,.07)}
@@ -356,13 +671,14 @@ input:focus,select:focus{border-color:#6b7280;box-shadow:0 0 0 3px rgba(17,24,39
 .chk input{margin:0;accent-color:var(--pri);width:13.5px;height:13.5px;cursor:pointer}
 .chk:has(input:checked){background:#f0f4ff;border-color:#93c5fd;color:#1e3a8a}
 
-/* QUEUE ITEMS */
-.q-list{display:flex;flex-direction:column;gap:10px}
+/* QUEUE ITEMS — CLEAN RESPONSIVE GRID */
+.q-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
 .item{
-  border:1px solid var(--line);border-radius:var(--rad);
-  padding:12px 14px;background:#fff;transition:border-color .12s;
+  border:1px solid rgba(15,23,42,.08);border-radius:16px;
+  padding:14px 16px;background:#fff;transition:border-color .14s,box-shadow .14s;
+  display:flex;flex-direction:column;justify-content:space-between;
 }
-.item:hover{border-color:#d1d5db}
+.item:hover{border-color:#cbd5e1;box-shadow:0 6px 18px rgba(15,23,42,.05)}
 .item.done-item{opacity:.58;background:#fafafa}
 .item h3{margin:0 0 4px;font-size:13.5px;font-weight:700;line-height:1.3}
 .meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted)}
@@ -447,10 +763,13 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
 }
 @media(max-width:820px){
   .menu-btn{display:inline-flex}
-  .side-l{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);transition:transform .18s ease;box-shadow:8px 0 28px rgba(0,0,0,.12)}
-  .side-l.open{transform:translateX(0)}
+  .side-l{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);visibility:hidden;pointer-events:none;transition:transform .18s ease,visibility .18s;box-shadow:8px 0 28px rgba(0,0,0,.12)}
+  .side-l.open{transform:translateX(0);visibility:visible;pointer-events:auto}
   .g2{grid-template-columns:1fr}
-  .work{padding:12px 12px 28px}
+  .topbar{border-radius:20px;flex-wrap:wrap;height:auto;padding:8px 12px;gap:6px}
+  .topbar .nx-tabs{order:3;width:100%;justify-content:space-between;padding-top:4px;border-top:1px solid rgba(15,23,42,.06)}
+  .topbar #dashTopSpacer{display:none}
+  #topPullBtn span,#rBtnTxt{display:none}
 }
 </style>
 </head>
@@ -491,6 +810,7 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
 <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/></symbol>
 <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><rect x="6" y="10" width="3" height="6" rx=".6"/><rect x="11" y="6" width="3" height="10" rx=".6"/><rect x="16" y="12" width="3" height="4" rx=".6"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+<symbol id="i-doc-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M12 11v6m0 0-2.5-2.5M12 17l2.5-2.5"/></symbol>
 </defs></svg>
 
 <div class="backdrop" id="backdrop"></div>
@@ -501,21 +821,22 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
     <div class="brand">
       <div class="logo"><svg><use href="#i-bolt"/></svg></div>
       <div class="brand-t">
-        <b>Panel Loker</b>
+        <b>job-bot</b>
         <span><i class="dot" id="waDot"></i><span id="waStatusTxt">Memuat…</span></span>
       </div>
     </div>
 
     <nav class="nav" id="nav">
       <div class="nav-sec">Main</div>
-      <button data-v="dash" class="sel"><svg><use href="#i-chart"/></svg><span>Dashboard</span><span class="nav-pill hidden" id="navAtsBadge">0</span></button>
-      <button data-v="home"><svg><use href="#i-send"/></svg><span>Send Jobs</span><span class="nav-pill" id="navQBadge">0</span></button>
+      <button data-v="home" class="sel"><svg><use href="#i-send"/></svg><span>Send Jobs</span><span class="nav-pill" id="navQBadge">0</span></button>
+      <button data-v="groups"><svg><use href="#i-users"/></svg><span>Groups</span><span class="nav-pill" id="navGrpBadge">0</span></button>
       <button data-v="db"><svg><use href="#i-db"/></svg><span>All Jobs</span><span class="nav-pill" id="navDbBadge">0</span></button>
       <div class="nav-sec">Otomasi</div>
-      <button data-v="sched"><svg><use href="#i-clock"/></svg><span>Jadwal &amp; Grup</span><i class="dot" id="navSchedDot" style="margin-left:auto"></i></button>
-      <button data-v="ai"><svg><use href="#i-spark"/></svg><span>Bot Grup</span><i class="dot" id="navLisDot" style="margin-left:auto"></i></button>
+      <button data-v="sched"><svg><use href="#i-clock"/></svg><span>Schedules</span><i class="dot" id="navSchedDot" style="margin-left:auto"></i></button>
+      <button data-v="ai"><svg><use href="#i-spark"/></svg><span>Group Bot</span><i class="dot" id="navLisDot" style="margin-left:auto"></i></button>
       <div class="nav-sec">Sistem</div>
-      <button data-v="set"><svg><use href="#i-cog"/></svg><span>Pengaturan</span></button>
+      <button type="button" id="openSetupBtn"><svg><use href="#i-bolt"/></svg><span>Setup Guide</span></button>
+      <button data-v="set"><svg><use href="#i-cog"/></svg><span>Settings</span></button>
     </nav>
 
     <div class="side-foot">
@@ -538,12 +859,12 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
   <div class="main-col">
     <header class="topbar">
       <button class="btn ico menu-btn" id="menuBtn" title="Menu"><svg><use href="#i-menu"/></svg></button>
-      <h1 class="page-title" id="pageTitle">Kirim Loker</h1>
+      <h1 class="page-title" id="pageTitle">Send Jobs</h1>
       <div class="chips" id="chips"></div>
       <div class="spacer"></div>
       <div class="lang-sw" id="langSw" title="Language / Bahasa"><button data-lang="en">EN</button><button data-lang="id">ID</button></div>
       <button class="btn sm soft" id="topPullBtn" title="Pull latest jobs from the internet into the database"><svg><use href="#i-down"/></svg><span>Update DB</span></button>
-      <button class="btn sm" id="toggleRight" title="Toggle activity panel">
+      <button class="btn sm soft" id="toggleRight" title="Toggle activity panel">
         <svg id="rBtnIcon"><use href="#i-panel-r"/></svg>
         <span id="rBtnTxt">Activity</span>
       </button>
@@ -552,187 +873,75 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
     <main class="work">
       <div class="work-in">
 
-        <!-- VIEW 0: UNIFIED DASHBOARD & RESUME ATS -->
-        <section id="v-dash" class="col">
-          <!-- Resume Upload / Active Profile Banner -->
-          <div class="card">
-            <div class="dropzone" id="resDrop">
-              <input type="file" id="resFile" accept=".pdf,.docx,.txt,.md" class="hidden">
-              <div style="width:40px;height:40px;border-radius:10px;background:#111827;color:#fff;display:grid;place-items:center;flex:0 0 40px">
-                <svg style="width:20px;height:20px"><use href="#i-upload"/></svg>
-              </div>
-              <div style="flex:1 1 220px;min-width:0">
-                <b id="resDropTitle" style="font-size:14px;display:block">Upload your Resume (PDF, DOCX, TXT)</b>
-                <span class="sub" id="resDropSub">Instant ATS Score, skill gap detection, and personalized job matches from the database.</span>
-              </div>
-              <div class="row" style="gap:6px">
-                <button class="btn pri sm" id="resPickBtn" type="button"><svg><use href="#i-upload"/></svg><span>Upload Resume</span></button>
-                <button class="btn sm" id="resPasteToggle" type="button"><span>Paste Text</span></button>
-                <button class="btn sm ghost hidden" id="resClearBtn" type="button" style="color:#b91c1c"><svg><use href="#i-x"/></svg><span>Reset</span></button>
-              </div>
-            </div>
-            <div id="resPasteBox" class="col hidden" style="margin-top:10px;gap:8px">
-              <textarea id="resPasteIn" rows="6" placeholder="Paste your resume text here…" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:12.5px/1.45 inherit;resize:vertical"></textarea>
-              <div class="row">
-                <button class="btn pri sm" id="resPasteGo" type="button"><span>Analyze Resume</span></button>
-                <span class="sub" id="resStatusTxt"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dynamic KPI Strip (Global Market -> Adapts to Resume when uploaded) -->
-          <div class="kpi-grid" id="dashKpis"></div>
-
-          <!-- Personalized ATS Score + Skill Gap + AI Insights + Matched Jobs (Visible once resume uploaded) -->
-          <div id="resPanel" class="col hidden">
-            <!-- Row 1: Balanced 2-Column ATS Score & Skills/Gaps -->
-            <div class="grid g2">
-              <div class="card" style="display:flex;flex-direction:column">
-                <div class="card-h">
-                  <div class="row" style="gap:7px">
-                    <h2 id="atsScoreHead"><svg><use href="#i-shield"/></svg>ATS Compatibility Score</h2>
-                    <span class="badge ai hidden" id="atsModeBadge">AI + ATS</span>
-                  </div>
-                  <button class="btn xs soft" id="resAiBtn" type="button"><svg><use href="#i-spark"/></svg><span>Re-analyze AI</span></button>
-                </div>
-                <div class="ats-head" style="margin-bottom:12px">
-                  <div class="ats-ring" id="atsRing"></div>
-                  <div class="bar-list" id="atsPillars" style="flex:1 1 180px"></div>
-                </div>
-                <div class="checks-grid" id="atsChecks"></div>
-              </div>
-
-              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
-                <div>
-                  <div class="card-h">
-                    <h2 id="resSkillsHead"><svg><use href="#i-spark"/></svg>Your Skills &amp; Market Gaps</h2>
-                    <span class="chips" id="resRoleChips"></span>
-                  </div>
-                  <div class="sub" id="resYourLbl" style="margin-bottom:6px;font-weight:600">Detected in Your Resume</div>
-                  <div class="row" id="resYourSkills" style="margin-bottom:14px;gap:5px"></div>
-                  <div class="sub" id="resGapLbl" style="margin-bottom:6px;font-weight:600">Top Missing Skills in Matching Jobs</div>
-                  <div class="bar-list" id="resSkillGaps"></div>
-                </div>
-                <details class="dbg">
-                  <summary id="resRawSummary"><svg><use href="#i-eye"/></svg>ATS Raw Parse Preview &amp; JD Compare</summary>
-                  <div class="col" style="gap:8px;margin-top:8px">
-                    <textarea id="resJdIn" rows="3" placeholder="Optional: paste a target Job Description to check exact keyword match…" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:12px/1.4 inherit"></textarea>
-                    <div class="row"><button class="btn xs pri" id="resJdGo" type="button">Compare JD</button><span class="sub" id="resJdOut"></span></div>
-                    <pre class="wa" id="resRawPreview" style="max-height:150px;overflow:auto;margin:0;font-size:11px"></pre>
-                  </div>
-                </details>
-              </div>
-            </div>
-
-            <!-- Row 2: Dedicated Full-Width AI Resume Insights Card -->
-            <div class="card ai-card hidden" id="resAiCard">
-              <div class="card-h" style="margin-bottom:8px">
-                <div class="row" style="gap:7px">
-                  <h2 id="resAiCardHead"><svg><use href="#i-spark"/></svg>AI Resume Insights</h2>
-                  <span class="row" id="resAiBadges" style="gap:5px"></span>
-                </div>
-              </div>
-              <div id="resAiOut"></div>
-            </div>
-
-            <!-- Row 3: Personalized Matched Jobs in a Scannable 2-Column Grid -->
-            <div class="card">
-              <div class="card-h" style="flex-wrap:wrap">
-                <h2 id="resJobsHead"><svg><use href="#i-bolt"/></svg>Top Matched Jobs for Your Resume <span class="badge good" id="resJobsCount">0</span></h2>
-                <div class="seg" id="resJobFilter">
-                  <button type="button" data-f="all" class="sel">All</button>
-                  <button type="button" data-f="remote">Remote</button>
-                  <button type="button" data-f="high">≥ 70%</button>
-                </div>
-              </div>
-              <div class="match-grid" id="resMatchedJobs"></div>
-              <div class="row hidden" id="resJobsMoreWrap" style="justify-content:center;margin-top:12px">
-                <button class="btn sm soft" id="resJobsMoreBtn" type="button"></button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Market Analytics Charts (Highlights your skills when resume is active!) -->
-          <div class="grid g2">
-            <div class="card">
-              <div class="card-h"><h2 id="anDayHead"><svg><use href="#i-chart"/></svg>7-Day Job Trend</h2></div>
-              <div class="day-bars" id="anDayBars"></div>
-              <div class="divider"></div>
-              <div class="sub" id="anArrLbl" style="margin-bottom:6px;font-weight:600">Work Arrangement</div>
-              <div id="anArrBar"></div>
-            </div>
-            <div class="card">
-              <div class="card-h"><h2 id="anSrcHead"><svg><use href="#i-globe"/></svg>Jobs by Source</h2></div>
-              <div class="bar-list" id="anSrcBars"></div>
-            </div>
-          </div>
-
-          <div class="grid g2">
-            <div class="card">
-              <div class="card-h"><h2 id="anSkillHead"><svg><use href="#i-spark"/></svg>Most In-Demand Tech Skills</h2></div>
-              <div class="bar-list" id="anSkillBars"></div>
-            </div>
-            <div class="card">
-              <div class="card-h"><h2 id="anRoleHead"><svg><use href="#i-users"/></svg>Jobs by Role Category</h2></div>
-              <div class="bar-list" id="anRoleBars"></div>
-            </div>
-          </div>
-        </section>
-
         <!-- VIEW 1: KIRIM LOKER -->
-        <section id="v-home" class="col hidden">
-          <!-- Setup card (auto-hidden when ready) -->
-          <div class="card hidden" id="setupCard">
-            <div class="card-h">
-              <h2><svg><use href="#i-alert"/></svg>Lengkapi dulu</h2>
+        <section id="v-home" class="col">
+          <!-- Interactive 4-Step Onboarding & QR Wizard -->
+          <div class="card ob-card hidden" id="setupCard">
+            <div class="card-h" style="margin-bottom:4px">
+              <div class="row" style="gap:8px">
+                <h2 id="setupTitle"><svg><use href="#i-bolt"/></svg>Quick Setup Guide</h2>
+                <span class="badge good" id="obProgBadge">0 / 4</span>
+              </div>
+              <button class="btn xs ghost" id="closeSetupBtn" type="button"><svg><use href="#i-x"/></svg>Hide</button>
             </div>
-            <div class="checks" id="setup"></div>
-            <div id="qrBox" class="hidden" style="margin-top:10px;text-align:center">
+            <div class="sub" id="setupSub">Complete these 4 quick steps to connect WhatsApp, pick your target groups, and start sharing IT jobs.</div>
+            <div class="ob-bar"><i id="obBarFill" style="width:0%"></i></div>
+            <div class="ob-steps" id="setup"></div>
+            <div id="obInlineGroups" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(15,23,42,.08)">
+              <div class="row" style="justify-content:space-between;margin-bottom:8px">
+                <b style="font-size:12.5px" id="obGrpPickLbl">Pick WhatsApp groups right here:</b>
+                <button class="btn xs soft" id="obOpenGroupsBtn" type="button">Open Full Group Manager →</button>
+              </div>
+              <div class="grp-dir" id="obGroupsList"></div>
+            </div>
+            <div id="qrBox" class="hidden" style="margin-top:12px;padding:14px;border-radius:16px;background:#fff;border:1px solid #e5e7eb;text-align:center">
               <img class="qr hidden" id="qrImg" alt="QR WhatsApp">
-              <div class="sub" id="qrWait" style="padding:18px 0"><svg class="spin"><use href="#i-refresh"/></svg> Menyiapkan QR…</div>
-              <div class="sub">Pindai via WhatsApp → Perangkat Tertaut</div>
+              <div class="sub" id="qrWait" style="padding:18px 0"><svg class="spin"><use href="#i-refresh"/></svg> Preparing QR…</div>
+              <div class="sub" id="qrHelpTxt">Scan via WhatsApp → Linked Devices → Link a Device</div>
             </div>
           </div>
 
-          <!-- 1. FILTER ANTREAN DARI DATABASE -->
-          <div class="card">
-            <div class="card-h">
-              <h2><svg><use href="#i-list"/></svg>Filter Antrean <span class="badge sc">dari DB</span></h2>
-              <span class="sub" id="nextRun"></span>
-            </div>
-            <div class="row" style="margin-bottom:10px">
-              <label class="f" style="flex:2 1 180px">Kata kunci<input id="homeQuery" type="text" placeholder="Kosong = semua posisi, atau mis. developer, ui ux, data"></label>
-              <label class="f" style="flex:0 1 82px">Jumlah<input id="homeLimit" type="number" min="1" max="50" value="3"></label>
-              <label class="f" style="flex:0 1 116px">Umur maks
+          <!-- Quick-Ops Status Strip -->
+          <div class="ops-strip" id="opsStrip"></div>
+
+          <!-- 1. COMPACT QUEUE BUILDER BAR (Portals tucked neatly inside collapsible drawer) -->
+          <div class="card" id="homeFilterCard" style="padding:14px 18px">
+            <div class="row" style="align-items:flex-end;gap:10px;margin-bottom:8px">
+              <label class="f" style="flex:2 1 200px">Keywords<input id="homeQuery" type="text" placeholder="Empty = all roles, or e.g. developer, ui ux, data"></label>
+              <label class="f" style="flex:0 1 78px">Count<input id="homeLimit" type="number" min="1" max="50" value="10"></label>
+              <label class="f" style="flex:0 1 108px">Max age
                 <select id="homeAge">
-                  <option value="3">≤ 3 jam</option>
-                  <option value="6">≤ 6 jam</option>
-                  <option value="12">≤ 12 jam</option>
-                  <option value="24">≤ 24 jam</option>
-                  <option value="72">≤ 3 hari</option>
-                  <option value="168">≤ 7 hari</option>
-                  <option value="336">≤ 14 hari</option>
+                  <option value="3">≤ 3h</option>
+                  <option value="6">≤ 6h</option>
+                  <option value="12">≤ 12h</option>
+                  <option value="24">≤ 24h</option>
+                  <option value="72">≤ 3d</option>
+                  <option value="168">≤ 7d</option>
+                  <option value="336">≤ 14d</option>
                 </select>
               </label>
-              <label class="sw" style="align-self:flex-end;padding-bottom:7px"><input type="checkbox" id="homeRemoteSw"><span class="track"></span>Remote</label>
+              <label class="sw" style="padding-bottom:8px"><input type="checkbox" id="homeRemoteSw"><span class="track"></span>Remote</label>
+              <div class="row" id="homeActions" style="gap:6px;padding-bottom:2px">
+                <button class="btn pri" data-job="queue" title="Build queue from database"><svg><use href="#i-list"/></svg>Build Queue</button>
+                <button class="btn soft" data-job="verify" title="Cross-check official company career pages"><svg><use href="#i-shield"/></svg>Verify Career</button>
+              </div>
             </div>
-            <div class="row" style="justify-content:space-between;margin-bottom:6px">
-              <span class="sub" style="display:flex;align-items:center;gap:5px"><svg><use href="#i-globe"/></svg><b>Portal</b></span>
-              <span class="row" style="gap:5px">
-                <button class="btn xs" id="srcAllBtn">Semua</button>
-                <button class="btn xs soft" id="srcIndoBtn" title="Pilih sumber Indonesia & Karir Perusahaan">Indo</button>
-                <button class="btn xs" id="srcMainBtn">Utama</button>
-              </span>
-            </div>
-            <div class="col" id="homeSources" style="gap:8px;margin-bottom:12px"></div>
-            <div class="row" id="homeActions">
-              <button class="btn pri" data-job="queue" title="Susun antrean cepat dari database"><svg><use href="#i-list"/></svg>Susun Antrean</button>
-              <button class="btn" data-job="verify" title="Cek silang ke karir resmi PT"><svg><use href="#i-shield"/></svg>Cek Karir Resmi</button>
-            </div>
+            <details class="dbg" id="homeSourcesWrap" style="padding:7px 12px;border-radius:12px">
+              <summary style="justify-content:space-between">
+                <span class="row" style="gap:6px"><svg><use href="#i-globe"/></svg><b id="srcSummaryTxt">Job Portals</b><span class="badge sc" id="srcCountBadge">0</span></span>
+                <span class="sub" id="nextRun"></span>
+              </summary>
+              <div class="row" style="justify-content:flex-end;gap:5px;margin-bottom:8px">
+                <button class="btn xs" id="srcAllBtn" type="button">All</button>
+                <button class="btn xs soft" id="srcIndoBtn" type="button">ID</button>
+                <button class="btn xs" id="srcMainBtn" type="button">Main</button>
+              </div>
+              <div class="col" id="homeSources" style="gap:8px"></div>
+            </details>
           </div>
 
           <!-- 2. ANTREAN SIAP KIRIM -->
-          <div class="card">
+          <div class="card" id="homeQueueCard">
             <div class="card-h">
               <h2><svg><use href="#i-send"/></svg>Antrean Kirim <span class="badge sc" id="qCount">0</span></h2>
               <div class="row" id="qActions">
@@ -742,13 +951,65 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
               </div>
             </div>
 
-            <div class="row" style="justify-content:space-between;margin-bottom:6px">
-              <span class="sub" style="display:flex;align-items:center;gap:5px"><svg><use href="#i-users"/></svg><b>Grup tujuan</b></span>
-              <button class="btn xs" id="homeDetectGroups"><svg><use href="#i-refresh"/></svg>Deteksi</button>
+            <div class="row" style="justify-content:space-between;margin-bottom:8px">
+              <span class="sub" style="display:flex;align-items:center;gap:6px"><svg><use href="#i-users"/></svg><b id="homeTargetLbl">Target groups</b> <span class="badge sc" id="homeSelCount">0 selected</span></span>
+              <div class="row" style="gap:5px">
+                <button class="btn xs" id="selMainGroups" type="button">Main</button>
+                <button class="btn xs" id="selTestGroups" type="button">Test</button>
+                <button class="btn xs soft" id="homeManageGroups" type="button"><svg><use href="#i-plus"/></svg>Manage Groups</button>
+                <button class="btn xs" id="homeDetectGroups" type="button"><svg><use href="#i-refresh"/></svg>Deteksi</button>
+              </div>
             </div>
             <div class="chk-grid" id="homeGroups" style="margin-bottom:12px"></div>
 
             <div class="q-list" id="qList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 1B: DEDICATED MULTI-GROUP MANAGER -->
+        <section id="v-groups" class="col hidden">
+          <div class="ops-strip" id="grpKpis"></div>
+
+          <!-- Active Managed Groups -->
+          <div class="card">
+            <div class="card-h" style="flex-wrap:wrap">
+              <div>
+                <h2 id="grpActiveHead"><svg><use href="#i-users"/></svg>Active Multi-Group Channels</h2>
+                <div class="sub" id="grpActiveSub" style="margin-top:2px">Manage Main Broadcast groups, Test Sandbox groups, and custom labels.</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <button class="btn sm pri" id="detect" type="button"><svg><use href="#i-refresh"/></svg>Detect WA Groups</button>
+                <button class="btn sm soft" id="rePairBtn" type="button"><svg><use href="#i-phone"/></svg>Pair / Re-link QR</button>
+              </div>
+            </div>
+            <div class="grp-grid" id="grpActiveGrid"></div>
+          </div>
+
+          <!-- Add Other Detected WA Groups + Manual JID -->
+          <div class="card">
+            <div class="card-h" style="flex-wrap:wrap">
+              <div>
+                <h2 id="grpDirHead"><svg><use href="#i-plus"/></svg>Add WhatsApp Groups</h2>
+                <div class="sub" id="grpDirSub" style="margin-top:2px">Search all groups your WhatsApp account belongs to and add them as Main or Test in 1 click.</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <input type="text" id="grpSearch" placeholder="Search WhatsApp groups…" style="width:220px;padding:6px 12px;font-size:12px;border-radius:999px">
+                <div class="seg" id="grpFilter">
+                  <button type="button" data-gf="all" class="sel">All</button>
+                  <button type="button" data-gf="unadded">Not Added</button>
+                  <button type="button" data-gf="active">Active</button>
+                </div>
+              </div>
+            </div>
+            <div class="grp-dir" id="found" style="margin-bottom:14px"></div>
+            <div class="divider"></div>
+            <div class="sub" id="grpManualLbl" style="margin-bottom:6px;font-weight:600">Or add a group manually by JID:</div>
+            <div class="row" style="gap:8px">
+              <input id="newJid" type="text" placeholder="Group JID (e.g. 120363000000000000@g.us)" style="flex:2 1 220px">
+              <input id="newJidAlias" type="text" placeholder="Optional friendly label (e.g. Dev Jakarta)" style="flex:1 1 160px">
+              <button class="btn sm pri" id="addJid" type="button"><svg><use href="#i-plus"/></svg>Add Main</button>
+              <button class="btn sm warn" id="addTestJid" type="button"><svg><use href="#i-bolt"/></svg>Add Test</button>
+            </div>
           </div>
         </section>
 
@@ -806,93 +1067,75 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
           </div>
         </section>
 
-        <!-- VIEW 3: JADWAL & GRUP -->
+        <!-- VIEW 3: SCHEDULES (Clean 2-Column DB Pull & Auto-Send Schedules) -->
         <section id="v-sched" class="col hidden">
           <div class="grid g2">
-            <div class="col">
-              <div class="card">
-                <div class="card-h">
-                  <h2><svg><use href="#i-down"/></svg>Jadwal Update DB <span class="badge sc">Internet → DB</span></h2>
-                  <button class="btn xs ghost" id="clearPullTimes" title="Kosongkan semua jam">Hapus semua</button>
-                </div>
-                <div class="sub" style="margin-bottom:10px">Tarik loker baru dari internet ke database secara otomatis. Tidak mengubah antrean kirim &amp; tidak menjeda bot grup.</div>
-                <div class="row" id="pullTimes" style="margin-bottom:10px;max-height:110px;overflow:auto"></div>
-                <div class="row" style="margin-bottom:10px;gap:5px" id="pullPresets">
-                  <button class="btn xs" data-ppreset="m30">Tiap 30m (08–21)</button>
-                  <button class="btn xs" data-ppreset="m45">Tiap 45m (08–21)</button>
-                  <button class="btn xs soft" data-ppreset="h1">Tiap 1j (08–21)</button>
-                  <button class="btn xs" data-ppreset="h3">Tiap 3j</button>
-                  <button class="btn xs" data-ppreset="p3">3x Sehari</button>
-                </div>
-                <div class="row" style="margin-bottom:10px;gap:6px;font-size:12px;color:var(--mut)">
-                  <span>Tiap</span>
-                  <input id="pullEvery" type="number" min="10" max="720" value="60" style="width:62px">
-                  <span>mnt · dari</span>
-                  <input id="pullStart" type="time" value="08:00" step="60">
-                  <span>s/d</span>
-                  <input id="pullEnd" type="time" value="21:00" step="60">
-                  <button class="btn xs pri" id="genPullTimes">Buat</button>
-                </div>
-                <div class="row" style="margin-bottom:12px">
-                  <input id="newPullTime" type="time" value="08:00" step="60">
-                  <button class="btn sm" id="addPullTime"><svg><use href="#i-plus"/></svg>Tambah 1 jam</button>
-                </div>
-                <div class="col" style="gap:8px">
-                  <label class="sw"><input type="checkbox" id="pullSchedSw"><span class="track"></span><b>Update DB otomatis aktif</b></label>
-                  <div class="sub" id="pullWarn"></div>
-                </div>
+            <div class="card" id="pullSchedCard">
+              <div class="card-h">
+                <h2><svg><use href="#i-down"/></svg>Jadwal Update DB <span class="badge sc">Internet → DB</span></h2>
+                <button class="btn xs ghost" id="clearPullTimes" title="Kosongkan semua jam">Hapus semua</button>
               </div>
-
-              <div class="card">
-                <div class="card-h">
-                  <h2><svg><use href="#i-clock"/></svg>Jadwal Kirim Antrean <span class="badge sc">Antrean → WA</span></h2>
-                  <button class="btn xs ghost" id="clearSchedTimes" title="Kosongkan semua jam">Hapus semua</button>
-                </div>
-                <div class="sub" style="margin-bottom:10px">Kirim otomatis dari antrean yang sudah disusun di halaman Kirim Loker (tidak menarik internet lagi).</div>
-                <div class="row" id="times" style="margin-bottom:10px;max-height:110px;overflow:auto"></div>
-                <div class="row" style="margin-bottom:10px;gap:5px" id="schedPresets">
-                  <button class="btn xs" data-preset="m30">Tiap 30m (08–21)</button>
-                  <button class="btn xs" data-preset="m45">Tiap 45m (08–21)</button>
-                  <button class="btn xs soft" data-preset="h1day">Tiap 1j (08–21)</button>
-                  <button class="btn xs" data-preset="h1all">Tiap 1j (24j)</button>
-                  <button class="btn xs" data-preset="h3day">Tiap 3j</button>
-                  <button class="btn xs" data-preset="p3">3x Sehari</button>
-                </div>
-                <div class="row" style="margin-bottom:10px;gap:6px;font-size:12px;color:var(--mut)">
-                  <span>Tiap</span>
-                  <input id="schedEvery" type="number" min="10" max="720" value="45" style="width:62px">
-                  <span>mnt · dari</span>
-                  <input id="schedStart" type="time" value="08:00" step="60">
-                  <span>s/d</span>
-                  <input id="schedEnd" type="time" value="21:00" step="60">
-                  <button class="btn xs pri" id="genSchedTimes">Buat</button>
-                </div>
-                <div class="row" style="margin-bottom:14px">
-                  <input id="newTime" type="time" value="09:00" step="60">
-                  <button class="btn sm" id="addTime"><svg><use href="#i-plus"/></svg>Tambah 1 jam</button>
-                  <span class="spacer"></span>
-                  <label class="row" style="gap:6px;font-size:12px;color:var(--mut)">Loker/jadwal <input id="schedMaxPerRun" type="number" min="1" max="20" value="3" style="width:64px"></label>
-                </div>
-                <div class="col" style="gap:8px">
-                  <label class="sw"><input type="checkbox" id="schedSw2"><span class="track"></span><b>Jadwal kirim aktif</b></label>
-                  <div class="sub" id="liveWarn"></div>
-                </div>
+              <div class="sub" style="margin-bottom:10px">Tarik loker baru dari internet ke database secara otomatis. Tidak mengubah antrean kirim &amp; tidak menjeda bot grup.</div>
+              <div class="row" id="pullTimes" style="margin-bottom:10px;max-height:110px;overflow:auto"></div>
+              <div class="row" style="margin-bottom:10px;gap:5px" id="pullPresets">
+                <button class="btn xs" data-ppreset="m30">Tiap 30m (08–21)</button>
+                <button class="btn xs" data-ppreset="m45">Tiap 45m (08–21)</button>
+                <button class="btn xs soft" data-ppreset="h1">Tiap 1j (08–21)</button>
+                <button class="btn xs" data-ppreset="h3">Tiap 3j</button>
+                <button class="btn xs" data-ppreset="p3">3x Sehari</button>
+              </div>
+              <div class="row" style="margin-bottom:10px;gap:6px;font-size:12px;color:var(--mut)">
+                <span>Tiap</span>
+                <input id="pullEvery" type="number" min="10" max="720" value="60" style="width:62px">
+                <span>mnt · dari</span>
+                <input id="pullStart" type="time" value="08:00" step="60">
+                <span>s/d</span>
+                <input id="pullEnd" type="time" value="21:00" step="60">
+                <button class="btn xs pri" id="genPullTimes">Buat</button>
+              </div>
+              <div class="row" style="margin-bottom:12px">
+                <input id="newPullTime" type="time" value="08:00" step="60">
+                <button class="btn sm" id="addPullTime"><svg><use href="#i-plus"/></svg>Tambah 1 jam</button>
+              </div>
+              <div class="col" style="gap:8px">
+                <label class="sw"><input type="checkbox" id="pullSchedSw"><span class="track"></span><b>Update DB otomatis aktif</b></label>
+                <div class="sub" id="pullWarn"></div>
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" id="sendSchedCard">
               <div class="card-h">
-                <h2><svg><use href="#i-users"/></svg>Grup WhatsApp</h2>
-                <div class="row" style="gap:5px">
-                  <button class="btn xs pri" id="detect"><svg><use href="#i-refresh"/></svg>Deteksi</button>
-                  <button class="btn xs" id="rePairBtn"><svg><use href="#i-phone"/></svg>QR WA</button>
-                </div>
+                <h2><svg><use href="#i-clock"/></svg>Jadwal Kirim Antrean <span class="badge sc">Queue → WA</span></h2>
+                <button class="btn xs ghost" id="clearSchedTimes" title="Kosongkan semua jam">Hapus semua</button>
               </div>
-              <div class="row" id="jids" style="margin-bottom:10px"></div>
-              <div id="found" class="checks" style="max-height:210px;overflow:auto"></div>
-              <div class="row" style="margin-top:10px">
-                <input id="newJid" type="text" placeholder="JID manual (...@g.us)" style="flex:1 1 160px">
-                <button class="btn sm" id="addJid"><svg><use href="#i-plus"/></svg>Tambah</button>
+              <div class="sub" style="margin-bottom:10px">Kirim otomatis dari antrean yang sudah disusun di halaman Kirim Loker (tidak menarik internet lagi).</div>
+              <div class="row" id="times" style="margin-bottom:10px;max-height:110px;overflow:auto"></div>
+              <div class="row" style="margin-bottom:10px;gap:5px" id="schedPresets">
+                <button class="btn xs" data-preset="m30">Tiap 30m (08–21)</button>
+                <button class="btn xs" data-preset="m45">Tiap 45m (08–21)</button>
+                <button class="btn xs soft" data-preset="h1day">Tiap 1j (08–21)</button>
+                <button class="btn xs" data-preset="h1all">Tiap 1j (24j)</button>
+                <button class="btn xs" data-preset="h3day">Tiap 3j</button>
+                <button class="btn xs" data-preset="p3">3x Sehari</button>
+              </div>
+              <div class="row" style="margin-bottom:10px;gap:6px;font-size:12px;color:var(--mut)">
+                <span>Tiap</span>
+                <input id="schedEvery" type="number" min="10" max="720" value="45" style="width:62px">
+                <span>mnt · dari</span>
+                <input id="schedStart" type="time" value="08:00" step="60">
+                <span>s/d</span>
+                <input id="schedEnd" type="time" value="21:00" step="60">
+                <button class="btn xs pri" id="genSchedTimes">Buat</button>
+              </div>
+              <div class="row" style="margin-bottom:14px">
+                <input id="newTime" type="time" value="09:00" step="60">
+                <button class="btn sm" id="addTime"><svg><use href="#i-plus"/></svg>Tambah 1 jam</button>
+                <span class="spacer"></span>
+                <label class="row" style="gap:6px;font-size:12px;color:var(--mut)">Loker/jadwal <input id="schedMaxPerRun" type="number" min="1" max="20" value="3" style="width:64px"></label>
+              </div>
+              <div class="col" style="gap:8px">
+                <label class="sw"><input type="checkbox" id="schedSw2"><span class="track"></span><b>Jadwal kirim aktif</b></label>
+                <div class="sub" id="liveWarn"></div>
               </div>
             </div>
           </div>
@@ -1074,8 +1317,7 @@ const ICON=(n,cls='')=>`<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mask=s=>String(s).replace(/\d{6,}(?=@)/g,m=>'\u2026'+m.slice(-3));
 
-let S=null, cur='dash', dockMode=localStorage.getItem('lokerDockMode')||'stack', jobTimer=null, qrTick=0, dbLoaded=false, sendJidsInit=false;
-let AN=null, RES=null, RES_TEXT='', RES_META={filename:'',pages:1};
+let S=null, cur='home', dockMode=localStorage.getItem('lokerDockMode')||'stack', jobTimer=null, qrTick=0, dbLoaded=false, sendJidsInit=false;
 const sig={};
 const dirtyFields=new Set();
 const armTimers=new Map();
@@ -1086,9 +1328,12 @@ const getSendJids=()=>[...sendJids];
 let LANG=(localStorage.getItem('qo_lang')==='id')?'id':'en';
 const I18N={
   en:{
-    brand:'qo-job', waActive:'WhatsApp connected', waNeed:'Pair WhatsApp', loading:'Loading…',
+    brand:'job-bot', waActive:'WhatsApp connected', waNeed:'Pair WhatsApp', loading:'Loading…',
     navMain:'Main', navAuto:'Automation', navSys:'System',
-    v_dash:'Dashboard', v_home:'Send Jobs', v_db:'All Jobs', v_sched:'Schedule & Groups', v_ai:'Group Bot', v_set:'Settings',
+    v_home:'Send Jobs', v_groups:'Groups', v_db:'All Jobs', v_sched:'Schedules', v_ai:'Group Bot', v_set:'Settings',
+    setupGuide:'Setup Guide', grpActiveHead:'Active Multi-Group Channels', grpActiveSub:'Manage Main Broadcast groups, Test Sandbox groups, and custom labels.',
+    grpDirHead:'Add WhatsApp Groups', grpDirSub:'Search all groups your WhatsApp account belongs to and add them as Main or Test in 1 click.',
+    grpManualLbl:'Or add a group manually by JID:', manageGroups:'Manage Groups',
     dropTitle:'Upload your Resume (PDF, DOCX, TXT)', dropSub:'Instant ATS Score, skill gap detection, and personalized job matches from the database.',
     dropActiveSub:'Dashboard is personalized to your resume · {w} words · {p} page(s)',
     uploadBtn:'Upload Resume', pasteBtn:'Paste Text', resetBtn:'Reset', analyzeBtn:'Analyze Resume',
@@ -1100,7 +1345,7 @@ const I18N={
     anDayHead:'7-Day Job Trend', anArrLbl:'Work Arrangement', anSrcHead:'Jobs by Source',
     anSkillHead:'Most In-Demand Tech Skills', anRoleHead:'Jobs by Role Category',
     pFormat:'Format & Parse', pSections:'Sections & Contact', pImpact:'Impact & Metrics', pSkills:'Tech Skills',
-    openJob:'Apply / Open', noMatches:'No matching jobs found for this filter.', noGaps:'Great coverage — no major missing skills!',
+    openJob:'Apply / Open', clTip:'Download AI Cover Letter (.docx)', clGen:'AI generating cover letter…', clDone:'Cover letter downloaded!', clNeedCv:'Upload your CV first so AI can generate a tailored cover letter.', noMatches:'No matching jobs found for this filter.', noGaps:'Great coverage — no major missing skills!',
     footSched:'Schedule', footBot:'Bot @loker', quit:'Shut Down Panel',
     topPull:'Update DB', activity:'Activity',
     setupTitle:'Complete setup', qrWait:'Preparing QR…', qrHelp:'Scan via WhatsApp → Linked Devices',
@@ -1141,9 +1386,12 @@ const I18N={
     noActivity:'No activity yet',
   },
   id:{
-    brand:'Panel Loker', waActive:'WhatsApp aktif', waNeed:'Perlu tautkan WA', loading:'Memuat…',
+    brand:'job-bot', waActive:'WhatsApp aktif', waNeed:'Perlu tautkan WA', loading:'Memuat…',
     navMain:'Utama', navAuto:'Otomasi', navSys:'Sistem',
-    v_dash:'Dashboard', v_home:'Kirim Loker', v_db:'Semua Loker', v_sched:'Jadwal & Grup', v_ai:'Bot Grup', v_set:'Pengaturan',
+    v_home:'Kirim Loker', v_groups:'Grup WA', v_db:'Semua Loker', v_sched:'Jadwal', v_ai:'Bot Grup', v_set:'Pengaturan',
+    setupGuide:'Panduan Setup', grpActiveHead:'Grup Aktif (Multi-Grup)', grpActiveSub:'Kelola grup broadcast utama, grup uji coba (sandbox), dan label grup.',
+    grpDirHead:'Tambah Grup WhatsApp Lain', grpDirSub:'Cari semua grup di akun WhatsApp kamu dan tambahkan jadi Utama atau Test dalam 1 klik.',
+    grpManualLbl:'Atau tambah grup manual lewat JID:', manageGroups:'Kelola Grup',
     dropTitle:'Upload Resume / CV kamu (PDF, DOCX, TXT)', dropSub:'Cek skor ATS instan, deteksi skill yang kurang, dan rekomendasi loker cocok dari database.',
     dropActiveSub:'Dashboard disesuaikan dengan CV kamu · {w} kata · {p} halaman',
     uploadBtn:'Upload CV', pasteBtn:'Tempel Teks', resetBtn:'Reset', analyzeBtn:'Analisa CV',
@@ -1155,7 +1403,7 @@ const I18N={
     anDayHead:'Tren Loker 7 Hari', anArrLbl:'Sistem Kerja', anSrcHead:'Loker per Sumber',
     anSkillHead:'Skill Tech Paling Dicari', anRoleHead:'Loker per Kategori Peran',
     pFormat:'Format & Baca ATS', pSections:'Bagian & Kontak', pImpact:'Dampak & Angka', pSkills:'Skill Teknis',
-    openJob:'Buka / Lamar', noMatches:'Belum ada loker yang cocok untuk filter ini.', noGaps:'Cakupan skill sudah sangat kuat!',
+    openJob:'Buka / Lamar', clTip:'Download Cover Letter AI (.docx)', clGen:'AI generating cover letter…', clDone:'Cover letter berhasil diunduh!', clNeedCv:'Upload CV dulu supaya AI bisa membuatkan cover letter yang cocok.', noMatches:'Belum ada loker yang cocok untuk filter ini.', noGaps:'Cakupan skill sudah sangat kuat!',
     footSched:'Jadwal', footBot:'Bot @loker', quit:'Matikan Panel',
     topPull:'Update DB', activity:'Aktivitas',
     setupTitle:'Lengkapi dulu', qrWait:'Menyiapkan QR…', qrHelp:'Pindai via WhatsApp → Perangkat Tertaut',
@@ -1198,7 +1446,8 @@ const I18N={
 };
 const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
 
-const VIEWS=['dash','home','db','sched','ai','set'];
+const VIEWS=['home','groups','db','sched','ai','set'];
+let SETUP_FORCE_OPEN=false, GRP_FILTER='all';
 const VIEW_TITLE=new Proxy({},{get:(_,k)=>t('v_'+k)});
 const MAIN_SOURCES=['company','himalayas','wwr','linkedin','jobstreet','remoteok','remotive','indeed','kalibrr','cake','ycombinator'];
 const INDO_SOURCES=['jobstreet','linkedin','indeed','kalibrr','cake','company'];
@@ -1228,7 +1477,16 @@ const posLabel=f=>({
   'REMOTE-GLOBAL':t('pos_rem_global'),'REMOTE-ID':t('pos_rem_id'),'ID-LOKAL':t('pos_id'),
   'VISA-SPONSOR':t('pos_visa'),'LUAR-VISA':t('pos_abroad_visa'),'RESMI-PEMERINTAH':t('pos_gov'),
 }[f]||f);
-const badge=f=>`<span class="badge ${HARD.includes(f)?'bad':'fl'}">${esc(f==='VISA-TIDAK'?t('neg_no_visa'):f)}</span>`;
+const FLAG_EN={
+  'GAJI-TIDAK-DI-BUKA':'Salary undisclosed','GAJI-TIDAK-DIBUKA':'Salary undisclosed',
+  'AI-CEK':'AI-checked','AGEN/OUTSOURCING':'Agency / Outsourcing','NON-IT':'Non-IT',
+  'TAYANG-LAMA':'Older post','RISIKO-GHOST-JOB':'Ghost job risk','TANGGAL-TIDAK-JELAS':'Date unverified',
+  'VISA-TIDAK':'No visa sponsorship','SKAM':'Scam','TANPA-NAMA':'No company','KONTAK-WA':'WA contact',
+  'MENJELMA-MERK':'Impersonation','TUA':'Expired','KHUSUS-LUAR':'Region-locked','BLOKIR-PERUSAHAAN':'Blocked',
+  'SUMBER-AGREGATOR':'Aggregator','BANYAK-LOWONGAN':'Bulk post','TANPA-LOKASI':'No location',
+};
+const flagLabel=f=>LANG==='en'?(FLAG_EN[f]||f):(f==='VISA-TIDAK'?t('neg_no_visa'):f);
+const badge=f=>`<span class="badge ${HARD.includes(f)?'bad':'fl'}">${esc(flagLabel(f))}</span>`;
 const posBadges=arr=>[...new Set((arr||[]).map(posLabel))].map(l=>`<span class="badge good">${ICON('shield')}${esc(l)}</span>`).join('');
 
 function applyLang(){
@@ -1243,7 +1501,11 @@ function applyLang(){
   if(navSecs[1])navSecs[1].textContent=t('navAuto');
   if(navSecs[2])navSecs[2].textContent=t('navSys');
   for(const v of VIEWS)setTxt(`#nav button[data-v="${v}"] span:first-of-type`,t('v_'+v));
+  setTxt('#openSetupBtn span',t('setupGuide'));
   setTxt('#pageTitle',t('v_'+cur));
+  const fSpans=$$('.side-foot .foot-sw span:first-child');
+  if(fSpans[0]){const ic=fSpans[0].querySelector('svg');fSpans[0].innerHTML=(ic?ic.outerHTML:'')+esc(t('footSched'));}
+  if(fSpans[1]){const ic=fSpans[1].querySelector('svg');fSpans[1].innerHTML=(ic?ic.outerHTML:'')+esc(t('footBot'));}
   setBtnLabel('#quitBtn',t('quit'));
   setTxt('#topPullBtn span',t('topPull'));
   setTxt('#rBtnTxt',t('activity'));
@@ -1266,17 +1528,20 @@ function applyLang(){
   setBtnLabel('#addPullTime',t('add1Time')); setBtnLabel('#addTime',t('add1Time'));
   setTxt('#clearPullTimes',t('clearAll')); setTxt('#clearSchedTimes',t('clearAll'));
   setTxt('#genPullTimes',t('genBtn')); setTxt('#genSchedTimes',t('genBtn'));
-  setBtnLabel('#addJid',t('addBtn')); setBtnLabel('#addBoard',t('addBtn'));
+  setBtnLabel('#addJid',LANG==='id'?'Tambah Utama':'Add Main'); setBtnLabel('#addTestJid',LANG==='id'?'Tambah Test':'Add Test'); setBtnLabel('#addBoard',t('addBtn'));
   setBtnLabel('#addBlock',t('blockBtn')); setBtnLabel('#rejudgeBtn',t('rejudgeBtn'));
   setTxt('#lisModeNote',t('botModeNote'));
+  setTxt('#homeTargetLbl',t('targetGroups'));
+  setBtnLabel('#homeManageGroups',t('manageGroups'));
   const hMap=[
-    ['#v-home .card:nth-of-type(2) h2',`${ICON('list')}${esc(t('filterQueue'))} <span class="badge sc">${esc(t('fromDb'))}</span>`],
-    ['#v-home .card:nth-of-type(3) h2',`${ICON('send')}${esc(t('sendQueue'))} <span class="badge sc" id="qCount">${$('#qCount')?$('#qCount').textContent:'0'}</span>`],
+    ['#homeFilterCard h2',`${ICON('list')}${esc(t('filterQueue'))} <span class="badge sc">${esc(t('fromDb'))}</span>`],
+    ['#homeQueueCard h2',`${ICON('send')}${esc(t('sendQueue'))} <span class="badge sc" id="qCount">${$('#qCount')?$('#qCount').textContent:'0'}</span>`],
+    ['#grpActiveHead',`${ICON('users')}${esc(t('grpActiveHead'))}`],
+    ['#grpDirHead',`${ICON('plus')}${esc(t('grpDirHead'))}`],
     ['#v-db .card:nth-of-type(1) h2',`${ICON('down')}${esc(t('pullCard'))} <span class="badge sc">${esc(t('toDb'))}</span>`],
     ['#v-db .card:nth-of-type(2) h2',`${ICON('db')}${esc(t('dbCard'))} <span class="badge sc" id="dCount">${$('#dCount')?$('#dCount').textContent:'0'}</span>`],
-    ['#v-sched .col .card:nth-of-type(1) h2',`${ICON('down')}${esc(t('pullSchedTitle'))} <span class="badge sc">Internet → DB</span>`],
-    ['#v-sched .col .card:nth-of-type(2) h2',`${ICON('clock')}${esc(t('sendSchedTitle'))} <span class="badge sc">Queue → WA</span>`],
-    ['#v-sched .grid > .card h2',`${ICON('users')}${esc(t('waGroups'))}`],
+    ['#pullSchedCard h2',`${ICON('down')}${esc(t('pullSchedTitle'))} <span class="badge sc">Internet → DB</span>`],
+    ['#sendSchedCard h2',`${ICON('clock')}${esc(t('sendSchedTitle'))} <span class="badge sc">Queue → WA</span>`],
     ['#v-set .grid:nth-of-type(1) .card:nth-of-type(1) h2',`${ICON('cog')}${esc(t('filterDelay'))}`],
     ['#v-set .grid:nth-of-type(1) .card:nth-of-type(2) h2',`${ICON('spark')}${esc(t('botLimits'))}`],
     ['#v-set .grid:nth-of-type(2) .card:nth-of-type(1) h2',`${ICON('shield')}${esc(t('atsBoards'))}`],
@@ -1284,8 +1549,9 @@ function applyLang(){
     ['#v-set > .card h2',`${ICON('db')}${esc(t('sysStatus'))}`],
   ];
   for(const [sel,html] of hMap){const el=$(sel);if(el)el.innerHTML=html;}
-  const d1=$('#v-sched .col .card:nth-of-type(1) > .sub'); if(d1)d1.textContent=t('pullSchedDesc');
-  const d2=$('#v-sched .col .card:nth-of-type(2) > .sub'); if(d2)d2.textContent=t('sendSchedDesc');
+  setTxt('#grpActiveSub',t('grpActiveSub')); setTxt('#grpDirSub',t('grpDirSub')); setTxt('#grpManualLbl',t('grpManualLbl'));
+  const d1=$('#pullSchedCard > .sub'); if(d1)d1.textContent=t('pullSchedDesc');
+  const d2=$('#sendSchedCard > .sub'); if(d2)d2.textContent=t('sendSchedDesc');
   const psw=$('#pullSchedSw')?.closest('label')?.querySelector('b'); if(psw)psw.textContent=t('pullSchedOn');
   const ssw=$('#schedSw2')?.closest('label')?.querySelector('b'); if(ssw)ssw.textContent=t('sendSchedOn');
   const alw=$('#lisAllSw')?.closest('label')?.querySelector('b'); if(alw)alw.textContent=t('allowAll');
@@ -1296,16 +1562,27 @@ function applyLang(){
   const dS3=$('#dSort option[value="score"]'); if(dS3)dS3.textContent=t('highest');
   const dN1=$('#dnew option[value="1"]'); if(dN1)dN1.textContent=t('unshared');
   const dN0=$('#dnew option[value="0"]'); if(dN0)dN0.textContent=t('allOpt');
+  // Localize Queue Filter form labels & age dropdowns
+  const setLblText=(inpId,txt)=>{const l=$(inpId)?.closest('label');if(l&&l.firstChild&&l.firstChild.nodeType===3)l.firstChild.nodeValue=txt;};
+  setLblText('#homeQuery',t('kw')); setLblText('#homeLimit',t('qty')); setLblText('#homeAge',t('maxAge'));
+  const ageOpts=LANG==='id'
+    ? {3:'≤ 3 jam',6:'≤ 6 jam',12:'≤ 12 jam',24:'≤ 24 jam',72:'≤ 3 hari',168:'≤ 7 hari',336:'≤ 14 hari'}
+    : {3:'≤ 3h',6:'≤ 6h',12:'≤ 12h',24:'≤ 24h',72:'≤ 3d',168:'≤ 7d',336:'≤ 14d'};
+  for(const [val,lbl] of Object.entries(ageOpts)){
+    const o1=$(`#homeAge option[value="${val}"]`); if(o1)o1.textContent=lbl;
+    const o2=$(`#dAge option[value="${val}"]`); if(o2)o2.textContent=lbl;
+    const o3=$(`#pruneH option[value="${val}"]`); if(o3)o3.textContent=lbl.replace('≤','>');
+  }
+  setTxt('#srcSummaryTxt',LANG==='id'?'Portal Lowongan':'Job Portals');
   // Invalidate cached render signatures so dynamic sections re-render in new language
   for(const k of Object.keys(sig))delete sig[k];
   if(S)render();
-  renderDashboard();
 }
 function setLang(code){
   LANG=code==='id'?'id':'en';
   localStorage.setItem('qo_lang',LANG);
   applyLang();
-  save({lang:LANG},null,true);
+  save({lang:LANG},null,true).then(()=>tick());
 }
 
 function toast(msg,kind=''){
@@ -1445,7 +1722,6 @@ function switchView(v){
   $$('#nav button[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
   $('#pageTitle').textContent=VIEW_TITLE[v]||'Panel Loker';
   closeDrawers();
-  if(v==='dash')loadAnalytics();
   if(v==='db')loadDb();
 }
 
@@ -1937,40 +2213,108 @@ function initEvents(){
     e.target.value=n;
     save({maxPerRun:n});
   };
-  $('#jids').onclick=e=>{
-    if(!S)return;
-    const b=e.target.closest('[data-rm]');
-    if(b)return save({allowedJids:(S.config.allowedJids||[]).filter(x=>x!==b.dataset.rm)});
-    const bt=e.target.closest('[data-rm-test]');
-    if(bt)return save({testJids:(S.config.testJids||[]).filter(x=>x!==bt.dataset.rmTest)});
+  // Setup Guide open/close + inline group picker
+  const openSetup=()=>{SETUP_FORCE_OPEN=true;switchView('home');render();};
+  $('#openSetupBtn').onclick=openSetup;
+  $('#closeSetupBtn').onclick=()=>{SETUP_FORCE_OPEN=false;render();};
+  $('#obOpenGroupsBtn').onclick=()=>switchView('groups');
+  $('#chips').onclick=e=>{
+    if(e.target.closest('.chip')){
+      if(e.target.closest('[data-chip-act="groups"]'))switchView('groups');
+      else openSetup();
+    }
   };
-  $('#addJid').onclick=()=>{
+  $('#opsStrip').onclick=e=>{
+    const tile=e.target.closest('[data-ops]');if(!tile)return;
+    const act=tile.dataset.ops;
+    if(act==='groups')switchView('groups');
+    else if(act==='sched')switchView('sched');
+    else if(act==='bot')switchView('ai');
+    else if(act==='queue')runJob('queue',tile);
+  };
+  $('#homeManageGroups').onclick=()=>switchView('groups');
+  $('#selMainGroups').onclick=()=>{
+    if(!S)return;
+    sendJids.clear();
+    for(const j of (S.config.allowedJids||[]))sendJids.add(j);
+    sig.homeGroups=''; render();
+  };
+  $('#selTestGroups').onclick=()=>{
+    if(!S)return;
+    sendJids.clear();
+    for(const j of (S.config.testJids||[]))sendJids.add(j);
+    sig.homeGroups=''; render();
+  };
+
+  // Multi-Group Manager helpers & actions
+  const setGroupRole=(jid, role)=>{
+    if(!S||!jid)return;
+    const on=new Set(S.config.allowedJids||[]);
+    const ts=new Set(S.config.testJids||[]);
+    on.delete(jid); ts.delete(jid);
+    if(role==='main'){on.add(jid);sendJids.add(jid);}
+    else if(role==='test'){ts.add(jid);}
+    else{sendJids.delete(jid);}
+    return save({allowedJids:[...on],testJids:[...ts]});
+  };
+  const addManualGroup=(role)=>{
     if(!S)return;
     const v=$('#newJid').value.trim();
-    if(!v)return toast('Isi JID dulu','warn');
-    save({allowedJids:[...(S.config.allowedJids||[]),v]});$('#newJid').value='';
+    const alias=$('#newJidAlias').value.trim();
+    if(!v)return toast(LANG==='id'?'Isi JID grup dulu (mis. 120363...@g.us)':'Enter Group JID first (e.g. 120363...@g.us)','warn');
+    const on=new Set(S.config.allowedJids||[]);
+    const ts=new Set(S.config.testJids||[]);
+    if(role==='test'){ts.add(v);on.delete(v);}else{on.add(v);ts.delete(v);sendJids.add(v);}
+    const patch={allowedJids:[...on],testJids:[...ts]};
+    if(alias)patch.groupMeta={[v]:{alias,note:''}};
+    save(patch);
+    $('#newJid').value=''; $('#newJidAlias').value='';
   };
+  $('#addJid').onclick=()=>addManualGroup('main');
+  $('#addTestJid').onclick=()=>addManualGroup('test');
   $('#detect').onclick=e=>runJob('groups',e.currentTarget);
-  $('#rePairBtn').onclick=e=>runJob('pair',e.currentTarget);
-  $('#found').onclick=e=>{
+  $('#rePairBtn').onclick=e=>{SETUP_FORCE_OPEN=true;switchView('home');runJob('pair',e.currentTarget);};
+  $('#grpSearch').oninput=()=>{sig.found='';renderGroups();};
+  $('#grpFilter').onclick=e=>{
+    const b=e.target.closest('button[data-gf]');if(!b)return;
+    GRP_FILTER=b.dataset.gf;
+    $$('#grpFilter button').forEach(x=>x.classList.toggle('sel',x.dataset.gf===GRP_FILTER));
+    sig.found=''; renderGroups();
+  };
+  $('#grpActiveGrid').onclick=e=>{
+    const b=e.target.closest('[data-gact]');if(!b||!S)return;
+    const j=b.dataset.jid, act=b.dataset.gact;
+    if(act==='main'||act==='test'||act==='off')return setGroupRole(j,act);
+    if(act==='send'){
+      sendJids.clear(); sendJids.add(j);
+      sig.homeGroups=''; switchView('home');
+      toast(LANG==='id'?'Grup dipilih di Antrean Kirim':'Group selected in Send Queue','ok');
+    }
+    if(act==='copy'){navigator.clipboard?.writeText(j).then(()=>toast('JID copied','ok'));}
+  };
+  $('#grpActiveGrid').addEventListener('change',e=>{
+    const inp=e.target.closest('input[data-galias]');if(!inp||!S)return;
+    const j=inp.dataset.galias;
+    const prev=((S.config.groupMeta||{})[j])||{};
+    save({groupMeta:{[j]:{alias:inp.value.trim(),note:prev.note||''}}});
+  });
+  const handleDirClick=e=>{
     if(!S)return;
     const b=e.target.closest('[data-add]');
     if(b){
       const j=b.dataset.add;
-      const on=new Set(S.config.allowedJids||[]);
-      const ts=new Set(S.config.testJids||[]);
-      if(on.has(j))on.delete(j);else{on.add(j);ts.delete(j);}
-      return save({allowedJids:[...on],testJids:[...ts]});
+      const isMain=(S.config.allowedJids||[]).includes(j);
+      return setGroupRole(j,isMain?'off':'main');
     }
     const bt=e.target.closest('[data-test]');
     if(bt){
       const j=bt.dataset.test;
-      const on=new Set(S.config.allowedJids||[]);
-      const ts=new Set(S.config.testJids||[]);
-      if(ts.has(j))ts.delete(j);else{ts.add(j);on.delete(j);}
-      return save({allowedJids:[...on],testJids:[...ts]});
+      const isTest=(S.config.testJids||[]).includes(j);
+      return setGroupRole(j,isTest?'off':'test');
     }
   };
+  $('#found').onclick=handleDirClick;
+  $('#obGroupsList').onclick=handleDirClick;
 
   // Settings filters
   $('#filters').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(i)dirtyFields.add('f:'+i.dataset.k);});
@@ -2076,17 +2420,19 @@ function render(){
   const c=S.counts||{};
 
   // Sidebar status & badges
+  const totalActiveGrps=(cfg.allowedJids||[]).length+(cfg.testJids||[]).length;
   $('#waDot').className='dot '+(E.paired?'ok':'bad');
   $('#waStatusTxt').textContent=E.paired?t('waActive'):t('waNeed');
   $('#navQBadge').textContent=E.queue_pending??0;
+  if($('#navGrpBadge'))$('#navGrpBadge').textContent=totalActiveGrps;
   $('#navDbBadge').textContent=c.u??0;
   $('#navSchedDot').className='dot '+(cfg.schedule.enabled?(cfg.schedule.live?'ok':'warn'):'');
   $('#navLisDot').className='dot '+(LL.running?'ok':'');
 
-  // Topbar status chips (compact, zero prose)
+  // Topbar status chips (clickable shortcuts)
   const chipsHtml=
-    `<span class="chip ${E.paired?'on':'off'}">${ICON('phone')}${E.paired?'WA':'Perlu QR'}</span>`+
-    `<span class="chip ${cfg.allowedJids.length?'on':'warn'}">${ICON('users')}${cfg.allowedJids.length} grup</span>`+
+    `<span class="chip ${E.paired?'on':'off'}" style="cursor:pointer" title="Setup / QR">${ICON('phone')}${E.paired?'WA':(LANG==='id'?'Perlu QR':'Pair QR')}</span>`+
+    `<span class="chip ${cfg.allowedJids.length?'on':'warn'}" data-chip-act="groups" style="cursor:pointer" title="Manage Groups">${ICON('users')}${cfg.allowedJids.length} ${LANG==='id'?'grup':'groups'}</span>`+
     (activeJob?`<span class="chip warn">${ICON('refresh','spin')}${esc(JOBNAME[activeJob.name]||activeJob.name)}</span>`:'');
   if(sig.chips!==chipsHtml){$('#chips').innerHTML=chipsHtml;sig.chips=chipsHtml;}
 
@@ -2111,28 +2457,61 @@ function render(){
   $('#dbPullBtn').disabled=activeNames.has('pull')||activeNames.has('pull_schedule');
 
   const agoTxt=ts=>{
-    if(!ts)return 'belum pernah';
+    if(!ts)return LANG==='id'?'belum pernah':'never';
     const m=Math.max(0,Math.round((Date.now()/1000-ts)/60));
-    if(m<2)return 'baru saja';
-    if(m<60)return m+' mnt lalu';
+    if(m<2)return LANG==='id'?'baru saja':'just now';
+    if(m<60)return m+(LANG==='id'?' mnt lalu':'m ago');
     const h=Math.round(m/60);
-    return h<48?(h+' jam lalu'):(Math.round(h/24)+' hr lalu');
+    return h<48?(h+(LANG==='id'?' jam lalu':'h ago')):(Math.round(h/24)+(LANG==='id'?' hr lalu':'d ago'));
   };
   const pullAgo=agoTxt(c.last_pull);
-  $('#dbPullInfo').innerHTML=`Terakhir tarik: <b>${esc(pullAgo)}</b> · ${c.c||0} total`;
+  $('#dbPullInfo').innerHTML=LANG==='id'
+    ? `Terakhir tarik: <b>${esc(pullAgo)}</b> · ${c.c||0} total`
+    : `Last pull: <b>${esc(pullAgo)}</b> · ${c.c||0} total`;
 
-  // Setup card (only when incomplete or pairing)
-  const setupOk=E.deps&&E.paired&&cfg.allowedJids.length>0;
+  // Auto-hide Setup Guide completely once setup is done (only show when incomplete or actively pairing QR)
+  const step1=!!E.deps, step2=!!E.paired, step3=(cfg.allowedJids||[]).length>0, step4=(c.c||0)>0&&(LL.running||cfg.schedule.enabled);
+  const doneCount=[step1,step2,step3,step4].filter(Boolean).length;
+  const setupOk=step1&&step2&&step3;
+  if(setupOk&&!pairing)SETUP_FORCE_OPEN=false;
   $('#setupCard').classList.toggle('hidden',setupOk&&!pairing);
-  const setupRows=[
-    {ok:E.deps,t:'Baileys WA',d:E.deps?'Terpasang':'Belum terpasang',act:'deps',btn:'Pasang'},
-    {ok:E.paired,t:'WhatsApp',d:E.paired?'Tertaut':'Pindai QR',act:'pair',btn:'Tautkan QR'},
-    {ok:cfg.allowedJids.length>0,t:'Grup WA',d:cfg.allowedJids.length?`${cfg.allowedJids.length} grup`:'Belum dipilih',act:'groups',btn:'Deteksi'},
+  if($('#openSetupBtn'))$('#openSetupBtn').classList.toggle('hidden',setupOk&&!pairing);
+  $('#closeSetupBtn').classList.toggle('hidden',!setupOk&&!pairing);
+  $('#obProgBadge').textContent=`${doneCount} / 4`;
+  $('#obBarFill').style.width=`${Math.round(doneCount*25)}%`;
+  const curStep=!step1?1:(!step2?2:(!step3?3:4));
+  const obSteps=[
+    {n:1, ok:step1, t:LANG==='id'?'Pasang Baileys WA':'Install WA Engine', d:step1?(LANG==='id'?'Engine WA siap':'WA engine ready'):(LANG==='id'?'Pasang library Baileys sekali saja':'One-time Baileys install'), act:'deps', btn:LANG==='id'?'Pasang':'Install'},
+    {n:2, ok:step2, t:LANG==='id'?'Tautkan WhatsApp':'Link WhatsApp', d:step2?(LANG==='id'?'Akun WA terhubung':'WhatsApp connected'):(LANG==='id'?'Pindai QR dari HP kamu':'Scan QR with your phone'), act:'pair', btn:step2?(LANG==='id'?'QR Ulang':'Re-link QR'):(LANG==='id'?'Tampilkan QR':'Scan QR')},
+    {n:3, ok:step3, t:LANG==='id'?'Pilih Grup Tujuan':'Pick Target Groups', d:step3?`${cfg.allowedJids.length} ${LANG==='id'?'grup utama aktif':'main group(s) active'}`:(LANG==='id'?'Deteksi & pilih 1+ grup WA':'Detect & select 1+ WA groups'), act:'groups', btn:LANG==='id'?'Deteksi Grup':'Detect Groups'},
+    {n:4, ok:step4, t:LANG==='id'?'Mulai Operasi':'Start Operating', d:step4?(LANG==='id'?'DB & otomasi berjalan':'DB & automation active'):(LANG==='id'?'Tarik loker ke DB & nyalakan bot':'Pull jobs to DB & enable bot'), act:'pull', btn:LANG==='id'?'Tarik Loker':'Pull Jobs'},
   ];
-  const setupHtml=setupRows.map(r=>`<div class="check ${r.ok?'p':'f'}"><span class="ic">${ICON(r.ok?'check':'x')}</span>
-    <span class="t">${r.t}<small>${esc(r.d)}</small></span>${r.ok?'<span class="badge good">OK</span>'
-    :`<button class="btn xs pri" data-act="${r.act}" ${busy?'disabled':''}>${r.btn}</button>`}</div>`).join('');
+  const setupHtml=obSteps.map(s=>`<div class="ob-step ${s.ok?'done':(s.n===curStep?'curr':'')}">
+    <div class="row" style="gap:8px;align-items:flex-start;flex-wrap:nowrap">
+      <span class="ob-num">${s.ok?ICON('check'):s.n}</span>
+      <div style="min-width:0;flex:1"><b style="font-size:12.5px;display:block">${esc(s.t)}</b><span class="sub" style="font-size:11px">${esc(s.d)}</span></div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      ${s.ok?'<span class="badge good">OK</span>':'<span class="badge sc">Step '+s.n+'</span>'}
+      <button class="btn xs ${s.ok?'soft':'pri'}" data-act="${s.act}" ${busy?'disabled':''}>${esc(s.btn)}</button>
+    </div>
+  </div>`).join('');
   if(sig.setup!==setupHtml){$('#setup').innerHTML=setupHtml;sig.setup=setupHtml;}
+
+  // Inline quick group selector inside onboarding when WA is paired & groups detected
+  const showObGrps=step2&&(S.state.groups||[]).length>0&&(!step3||SETUP_FORCE_OPEN);
+  $('#obInlineGroups').classList.toggle('hidden',!showObGrps);
+  if(showObGrps){
+    const obGHtml=(S.state.groups||[]).slice(0,6).map(g=>{
+      const on=(cfg.allowedJids||[]).includes(g.jid), ts=(cfg.testJids||[]).includes(g.jid);
+      return `<div class="grp-row ${on?'active':ts?'test':''}">
+        <div style="flex:1;min-width:0"><b style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.subject)}</b><span class="sub" style="font-size:11px">${g.members} ${LANG==='id'?'anggota':'members'}</span></div>
+        <button class="btn xs ${on?'ok':'pri'}" data-add="${esc(g.jid)}">${on?(LANG==='id'?'Utama ✓':'Main ✓'):(LANG==='id'?'+ Utama':'+ Main')}</button>
+        <button class="btn xs ${ts?'warn':''}" data-test="${esc(g.jid)}">${ts?'Test ✓':'Test'}</button>
+      </div>`;
+    }).join('');
+    if(sig.obGrps!==obGHtml){$('#obGroupsList').innerHTML=obGHtml;sig.obGrps=obGHtml;}
+  }
   $('#qrBox').classList.toggle('hidden',!pairing);
   if(pairing){
     const ready=!!E.qr_ready;
@@ -2140,6 +2519,30 @@ function render(){
     $('#qrWait').classList.toggle('hidden',ready);
     if(ready&&Date.now()-qrTick>4000){qrTick=Date.now();$('#qrImg').src='/qr.png?t='+qrTick;}
   }
+
+  // Quick-Ops Status Strip on Send Jobs
+  const opsHtml=`
+    <button type="button" class="ops-tile" data-ops="queue">
+      <span class="ot-l"><span>${LANG==='id'?'Antrean Siap':'Queue Ready'}</span>${ICON('send')}</span>
+      <span class="ot-v">${E.queue_pending??0}</span>
+      <span class="ot-s">${c.u||0} ${LANG==='id'?'loker siap di DB':'ready in DB'}</span>
+    </button>
+    <button type="button" class="ops-tile" data-ops="groups">
+      <span class="ot-l"><span>${LANG==='id'?'Grup Aktif':'Active Groups'}</span>${ICON('users')}</span>
+      <span class="ot-v">${(cfg.allowedJids||[]).length} <small style="font-size:12px;font-weight:600;color:#64748b">+ ${(cfg.testJids||[]).length} test</small></span>
+      <span class="ot-s">${LANG==='id'?'Klik untuk kelola multi-grup →':'Click to manage multi-group →'}</span>
+    </button>
+    <button type="button" class="ops-tile" data-ops="sched">
+      <span class="ot-l"><span>${LANG==='id'?'Jadwal Kirim':'Auto-Send'}</span>${ICON('clock')}</span>
+      <span class="ot-v">${cfg.schedule.enabled&&S.next_run?esc(S.next_run.slice(11,16)):(LANG==='id'?'Mati':'Paused')}</span>
+      <span class="ot-s">${cfg.pullSchedule&&cfg.pullSchedule.enabled&&S.next_pull?`DB pull ${esc(S.next_pull.slice(11,16))}`:(LANG==='id'?'Atur jadwal kirim & DB':'Configure schedules')}</span>
+    </button>
+    <button type="button" class="ops-tile" data-ops="bot">
+      <span class="ot-l"><span>Bot @loker</span>${ICON('spark')}</span>
+      <span class="ot-v" style="color:${LL.running?'#059669':'#64748b'}">${LL.running?'Online':'Offline'}</span>
+      <span class="ot-s">${LL.allowAll?(LANG==='id'?'Semua anggota boleh tanya':'All members allowed'):(LANG==='id'?'Hanya pengirim diizinkan':'Allowed senders only')}</span>
+    </button>`;
+  if(sig.ops!==opsHtml){$('#opsStrip').innerHTML=opsHtml;sig.ops=opsHtml;}
 
   // Home search & portal checklist
   syncInputVal($('#homeQuery'),cfg.query,'f:query');
@@ -2164,11 +2567,15 @@ function render(){
   if(rest.length)grpRows.push(`<div><div class="sub" style="font-size:11px;margin-bottom:4px;font-weight:600">Lainnya</div><div class="chk-grid">${rest.map(mkChip).join('')}</div></div>`);
   const homeSrcHtml=grpRows.join('');
   if(sig.homeSources!==homeSrcHtml){$('#homeSources').innerHTML=homeSrcHtml;sig.homeSources=homeSrcHtml;}
+  if($('#srcCountBadge'))$('#srcCountBadge').textContent=`${enSrc.size}/${(S.sources||[]).length}`;
+  if($('#srcSummaryTxt'))$('#srcSummaryTxt').textContent=LANG==='id'?'Portal Loker':'Job Portals';
   $('#nextRun').innerHTML=cfg.schedule.enabled&&S.next_run
-    ? `${ICON('clock')}Jadwal <b>${esc(S.next_run.slice(11,16))}</b> · DB ${c.u||0} (${esc(pullAgo)})`
-    : `${ICON('db')}DB: <b>${c.u||0}</b> siap · update ${esc(pullAgo)}`;
+    ? `${ICON('clock')}${LANG==='id'?'Jadwal':'Next'} <b>${esc(S.next_run.slice(11,16))}</b> · DB ${c.u||0} (${esc(pullAgo)})`
+    : `${ICON('db')}DB: <b>${c.u||0}</b> ${LANG==='id'?'siap':'ready'} · ${esc(pullAgo)}`;
 
-  // Target groups checklist
+  // Target groups checklist (shows custom friendly alias if set!)
+  const gMeta=cfg.groupMeta||{};
+  const gLabel=(jid, subj)=>((gMeta[jid]&&gMeta[jid].alias)||subj||jid.replace(/@g\.us$/,''));
   const gMap=new Map();
   for(const g of (S.state.groups||[]))gMap.set(g.jid,g);
   for(const j of [...(cfg.allowedJids||[]),...(cfg.testJids||[])]){
@@ -2182,10 +2589,13 @@ function render(){
   const testSet=new Set(cfg.testJids||[]);
   const rank=j=>allowedSet.has(j)?2:(testSet.has(j)?1:0);
   const allGroups=[...gMap.values()].sort((a,b)=>rank(b.jid)-rank(a.jid));
-  const homeGrpHtml=allGroups.length
-    ? allGroups.map(g=>`<label class="chk" title="${esc(g.jid)}"><input type="checkbox" data-send-jid="${esc(g.jid)}" ${sendJids.has(g.jid)?'checked':''}>${esc(g.subject)}${testSet.has(g.jid)?' <span class="badge fl" style="padding:0 5px;font-size:10px">Test</span>':''}${g.members?` <span class="sub">(${g.members})</span>`:''}</label>`).join('')
-    : '<span class="sub">Tekan Deteksi untuk memuat grup</span>';
+  const activeGroups=allGroups.filter(g=>allowedSet.has(g.jid)||testSet.has(g.jid)||sendJids.has(g.jid));
+  const shownGroups=activeGroups.length?activeGroups:allGroups.slice(0,6);
+  const homeGrpHtml=shownGroups.length
+    ? shownGroups.map(g=>`<label class="chk" title="${esc(g.subject)} · ${esc(g.jid)}"><input type="checkbox" data-send-jid="${esc(g.jid)}" ${sendJids.has(g.jid)?'checked':''}>${esc(gLabel(g.jid,g.subject))}${testSet.has(g.jid)?' <span class="badge fl" style="padding:0 5px;font-size:10px">Test</span>':''}${g.members?` <span class="sub">(${g.members})</span>`:''}</label>`).join('')
+    : `<span class="sub">${LANG==='id'?'Belum ada grup aktif — klik Kelola Grup untuk menambahkan':'No active groups yet — click Manage Groups to add'}</span>`;
   if(sig.homeGroups!==homeGrpHtml){$('#homeGroups').innerHTML=homeGrpHtml;sig.homeGroups=homeGrpHtml;}
+  if($('#homeSelCount'))$('#homeSelCount').textContent=`${sendJids.size} ${LANG==='id'?'dipilih':'selected'}`;
   $('#homeDetectGroups').disabled=busy;
 
   // Queue list
@@ -2194,25 +2604,25 @@ function render(){
   if(!anyQueueArm()){
     const qHtml=(S.queue||[]).map((it,i)=>{
       const canSend=testModeSend?!busy:(!it.shared&&!busy);
-      const sendLbl=testModeSend?'Tes':(it.shared?'Terkirim':'Kirim');
+      const sendLbl=testModeSend?(LANG==='id'?'Tes':'Test'):(it.shared?(LANG==='id'?'Terkirim':'Sent'):(LANG==='id'?'Kirim':'Send'));
       return `<div class="item ${it.shared&&!testModeSend?'done-item':''}" data-key="${esc(it.key)}">
       <div class="row" style="align-items:flex-start"><div style="flex:1 1 200px;min-width:0">
       <h3>${i+1}. ${esc(it.title)}</h3>
       <div class="meta"><i><b>${esc(it.company)}</b></i>${it.location?`<i>· ${esc(it.location)}</i>`:''}
       <i>${ICON('clock')}${esc(it.age||'')}</i><span class="badge ${it.score>=60?'hi':'sc'}">${it.score}</span>
-      ${it.shared?'<span class="badge done">terkirim</span>':''}
+      ${it.shared?`<span class="badge done">${LANG==='id'?'terkirim':'sent'}</span>`:''}
       ${posBadges(it.pos)}${(it.flags||[]).map(badge).join('')}</div></div>
       <div class="row" style="flex:none;gap:5px">
       <button class="btn sm ${testModeSend?'warn':(it.shared?'':'pri')}" data-send ${canSend?'':'disabled'}>${ICON(it.shared&&!testModeSend?'check':'send')}${sendLbl}</button>
-      ${it.direct_url?`<a class="btn sm ok" href="${esc(it.direct_url)}" target="_blank" rel="noopener" title="Karir resmi PT">${ICON('shield')}Karir</a>`:''}
-      <button class="btn sm ico" data-cop title="Salin teks">${ICON('copy')}</button>
-      ${it.url?`<a class="btn sm ico" href="${esc(it.url)}" target="_blank" rel="noopener" title="Buka portal">${ICON('link')}</a>`:''}
-      <button class="btn sm ico" data-mark title="Hapus dari antrean">${ICON('x')}</button></div></div>
+      ${it.direct_url?`<a class="btn sm ok" href="${esc(it.direct_url)}" target="_blank" rel="noopener" title="${LANG==='id'?'Karir resmi PT':'Official career page'}">${ICON('shield')}${LANG==='id'?'Karir':'Career'}</a>`:''}
+      <button class="btn sm ico" data-cop title="${LANG==='id'?'Salin teks':'Copy text'}">${ICON('copy')}</button>
+      ${it.url?`<a class="btn sm ico" href="${esc(it.url)}" target="_blank" rel="noopener" title="${LANG==='id'?'Buka portal':'Open listing'}">${ICON('link')}</a>`:''}
+      <button class="btn sm ico" data-mark title="${LANG==='id'?'Hapus dari antrean':'Remove from queue'}">${ICON('x')}</button></div></div>
       <pre class="wa">${esc(it.text)}</pre></div>`;
     }).join('')
-      ||`<div class="empty">${ICON('send')}<span>${(c.u||0)>0?`Antrean kirim kosong (${c.u} loker siap di DB${cfg.query?` · filter "${esc(cfg.query)}"`:''})`:'Antrean kirim kosong'}</span>
-        <div class="row" style="margin-top:4px">${(c.u||0)>0?`<button class="btn sm pri" data-empty-act="queue" ${busy?'disabled':''}>${ICON('list')}Susun ${cfg.limit||10} loker dari DB</button>`:''}
-        ${(cfg.query||cfg.remoteOnly)?`<button class="btn sm" data-empty-act="reset" ${busy?'disabled':''}>Reset Filter</button>`:''}</div></div>`;
+      ||`<div class="empty">${ICON('send')}<span>${(c.u||0)>0?`${esc(t('emptyQueue'))} (${c.u} ${esc(t('readyInDb'))}${cfg.query?` · filter "${esc(cfg.query)}"`:''})`:esc(t('emptyQueue'))}</span>
+        <div class="row" style="margin-top:4px">${(c.u||0)>0?`<button class="btn sm pri" data-empty-act="queue" ${busy?'disabled':''}>${ICON('list')}${esc(t('buildFromDb').replace('{n}',cfg.limit||10))}</button>`:''}
+        ${(cfg.query||cfg.remoteOnly)?`<button class="btn sm" data-empty-act="reset" ${busy?'disabled':''}>${esc(t('resetFilter'))}</button>`:''}</div></div>`;
     setHtmlPreserve($('#qList'),qHtml,'qList');
   }
 
@@ -2234,14 +2644,87 @@ function render(){
       ${j.lines&&j.lines.length?`<pre class="term term-mini">${esc(j.lines.slice(-18).join('\n'))}</pre>`:''}
     </div>`;
   }).join('')
-  :`<div class="empty">${ICON('term')}<span>Belum ada aktivitas</span></div>`;
+  :`<div class="empty">${ICON('term')}<span>${esc(t('noActivity'))}</span></div>`;
   setHtmlPreserve($('#jobs'),jobsHtml,'jobs');
   const firstTerm=$('#jobs .job.running .term');
   if(firstTerm)firstTerm.scrollTop=firstTerm.scrollHeight;
 
+  renderGroups();
   renderSettings();
   renderListen();
   renderAi();
+}
+
+function renderGroups(){
+  if(!S)return;
+  const cfg=S.config, E=S.env||{}, gMeta=cfg.groupMeta||{};
+  const allowed=cfg.allowedJids||[], tests=cfg.testJids||[];
+  const detected=S.state.groups||[];
+  const byJid=new Map(detected.map(g=>[g.jid,g]));
+
+  const kpiHtml=`
+    <div class="ops-tile" style="cursor:default"><span class="ot-l"><span>${LANG==='id'?'Grup Broadcast Utama':'Main Broadcast Groups'}</span>${ICON('check')}</span><span class="ot-v" style="color:#059669">${allowed.length}</span><span class="ot-s">${LANG==='id'?'Menerima jadwal & kirim otomatis':'Receives scheduled & manual sends'}</span></div>
+    <div class="ops-tile" style="cursor:default"><span class="ot-l"><span>${LANG==='id'?'Grup Test (Sandbox)':'Test Sandbox Groups'}</span>${ICON('bolt')}</span><span class="ot-v" style="color:#d97706">${tests.length}</span><span class="ot-s">${LANG==='id'?'Aman untuk tes — tidak kurangi stok':'Safe testing — never marks jobs shared'}</span></div>
+    <div class="ops-tile" style="cursor:default"><span class="ot-l"><span>${LANG==='id'?'Terdeteksi di WA':'Detected on WhatsApp'}</span>${ICON('users')}</span><span class="ot-v">${detected.length}</span><span class="ot-s">${LANG==='id'?'Grup tersedia di akun WA kamu':'Available groups in your WA account'}</span></div>
+    <div class="ops-tile" style="cursor:default"><span class="ot-l"><span>WhatsApp</span>${ICON('phone')}</span><span class="ot-v" style="color:${E.paired?'#059669':'#dc2626'}">${E.paired?(LANG==='id'?'Tertaut':'Connected'):(LANG==='id'?'Perlu QR':'Need QR')}</span><span class="ot-s">${LANG==='id'?'1 sesi aktif untuk kirim & bot':'Single live session for send & bot'}</span></div>`;
+  if(sig.grpKpis!==kpiHtml){$('#grpKpis').innerHTML=kpiHtml;sig.grpKpis=kpiHtml;}
+
+  // Active Multi-Group Cards
+  const activeList=[...allowed.map(j=>({jid:j,role:'main'})),...tests.map(j=>({jid:j,role:'test'}))];
+  const activeHtml=activeList.length?activeList.map(({jid,role})=>{
+    const g=byJid.get(jid)||{jid,subject:jid.replace(/@g\.us$/,''),members:0};
+    const alias=(gMeta[jid]&&gMeta[jid].alias)||'';
+    const isMain=role==='main';
+    return `<div class="grp-card ${role}">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap">
+        <div style="min-width:0;flex:1">
+          <div class="row" style="gap:6px;margin-bottom:3px">
+            <span class="badge ${isMain?'good':'fl'}">${isMain?(LANG==='id'?'Utama':'Main Broadcast'):'Test Sandbox'}</span>
+            ${g.members?`<span class="sub">${g.members} ${LANG==='id'?'anggota':'members'}</span>`:''}
+          </div>
+          <b style="font-size:14px;display:block;color:#0f172a">${esc(alias||g.subject)}</b>
+          ${alias?`<div class="sub" style="font-size:11px">WA: ${esc(g.subject)}</div>`:''}
+        </div>
+        <button class="btn xs ghost" data-gact="copy" data-jid="${esc(jid)}" title="Copy JID" style="color:#64748b">${ICON('copy')}</button>
+      </div>
+      <input type="text" data-galias="${esc(jid)}" value="${esc(alias)}" placeholder="${LANG==='id'?'Label ramah (opsional, mis. Dev Blitar)':'Friendly label (optional, e.g. Dev Jakarta)'}" style="padding:6px 10px;font-size:12px">
+      <div class="row" style="justify-content:space-between;gap:6px">
+        <div class="row" style="gap:4px">
+          <button class="btn xs ${isMain?'ok':'soft'}" data-gact="main" data-jid="${esc(jid)}">${LANG==='id'?'Utama':'Main'}</button>
+          <button class="btn xs ${!isMain?'warn':'soft'}" data-gact="test" data-jid="${esc(jid)}">Test</button>
+          <button class="btn xs ghost" data-gact="off" data-jid="${esc(jid)}" style="color:#b91c1c">${ICON('x')}</button>
+        </div>
+        <button class="btn xs pri" data-gact="send" data-jid="${esc(jid)}">${ICON('send')}${LANG==='id'?'Kirim ke sini':'Send here'}</button>
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty" style="grid-column:1/-1">${ICON('users')}<span>${LANG==='id'?'Belum ada grup aktif. Klik "Deteksi Grup WA" di kanan atas atau tambahkan dari daftar di bawah.':'No active groups yet. Click "Detect WA Groups" above or add from the list below.'}</span></div>`;
+  if(!$('#grpActiveGrid').contains(document.activeElement)&&sig.grpActive!==activeHtml){$('#grpActiveGrid').innerHTML=activeHtml;sig.grpActive=activeHtml;}
+
+  // Searchable WA Group Directory
+  const q=($('#grpSearch')?$('#grpSearch').value:'').trim().toLowerCase();
+  const filtered=detected.filter(g=>{
+    const on=allowed.includes(g.jid), ts=tests.includes(g.jid);
+    if(GRP_FILTER==='unadded'&&(on||ts))return false;
+    if(GRP_FILTER==='active'&&!on&&!ts)return false;
+    if(q&&!`${g.subject||''} ${g.jid||''} ${(gMeta[g.jid]&&gMeta[g.jid].alias)||''}`.toLowerCase().includes(q))return false;
+    return true;
+  });
+  const foundHtml=filtered.length?filtered.map(g=>{
+    const on=allowed.includes(g.jid), ts=tests.includes(g.jid);
+    return `<div class="grp-row ${on?'active':ts?'test':''}">
+      <div style="flex:1;min-width:0">
+        <b style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.subject)}</b>
+        <span class="sub" style="font-size:11px">${g.members} ${LANG==='id'?'anggota':'members'}${on?(LANG==='id'?' · Utama':' · Main'):ts?' · Test':''}</span>
+      </div>
+      <div class="row" style="gap:4px;flex:none">
+        <button class="btn xs ${on?'ok':'pri'}" data-add="${esc(g.jid)}">${on?(LANG==='id'?'Utama ✓':'Main ✓'):(LANG==='id'?'+ Utama':'+ Main')}</button>
+        <button class="btn xs ${ts?'warn':''}" data-test="${esc(g.jid)}">${ts?'Test ✓':'+ Test'}</button>
+      </div>
+    </div>`;
+  }).join(''):`<div class="sub" style="padding:8px 2px">${detected.length?(LANG==='id'?'Tidak ada grup yang cocok dengan pencarian.':'No groups match your search.'):(LANG==='id'?'Klik "Deteksi Grup WA" untuk memuat semua grup dari akun WhatsApp kamu.':'Click "Detect WA Groups" to load groups from your WhatsApp account.')}</div>`;
+  setHtmlPreserve($('#found'),foundHtml,'found');
+  $('#detect').disabled=isBusy();
+  $('#rePairBtn').disabled=isBusy();
 }
 
 function renderSettings(){
@@ -2263,26 +2746,6 @@ function renderSettings(){
     syncInputVal($(`#filters [data-k="${k}"]`),cfg[k],'f:'+k);
   }
   syncInputVal($('#schedMaxPerRun'),cfg.maxPerRun,'schedMaxPerRun');
-
-  const gName=new Map((S.state.groups||[]).map(g=>[g.jid,g.subject]));
-  const mainChips=(cfg.allowedJids||[]).map(j=>`<span class="chip on">${ICON('check')}${esc(gName.get(j)||j.replace(/@g\.us$/,''))}<button class="btn xs ghost" data-rm="${esc(j)}" style="padding:0 2px">${ICON('x')}</button></span>`);
-  const testChips=(cfg.testJids||[]).map(j=>`<span class="chip warn">${ICON('bolt')}Test: ${esc(gName.get(j)||j.replace(/@g\.us$/,''))}<button class="btn xs ghost" data-rm-test="${esc(j)}" style="padding:0 2px">${ICON('x')}</button></span>`);
-  const jidsHtml=[...mainChips,...testChips].join('')||'<span class="sub">Belum ada grup dipilih</span>';
-  if(sig.jids!==jidsHtml){$('#jids').innerHTML=jidsHtml;sig.jids=jidsHtml;}
-
-  const foundHtml=(S.state.groups||[]).map(g=>{
-    const on=(cfg.allowedJids||[]).includes(g.jid);
-    const ts=(cfg.testJids||[]).includes(g.jid);
-    return `<div class="check ${on||ts?'p':'f'}"><span class="ic">${ICON(on?'check':ts?'bolt':'users')}</span>
-      <span class="t">${esc(g.subject)}<small>${g.members} anggota${on?' · Grup Utama':ts?' · Mode Test (sandbox)':''}</small></span>
-      <div class="row" style="gap:4px">
-        <button class="btn xs ${on?'ok':'pri'}" data-add="${esc(g.jid)}">${on?'Utama ✓':'Utama'}</button>
-        <button class="btn xs ${ts?'warn':''}" data-test="${esc(g.jid)}" title="Grup uji coba — tidak mengurangi stok">${ts?'Test ✓':'Test'}</button>
-      </div></div>`;
-  }).join('')||'<div class="sub">Klik Deteksi untuk memuat grup WA</div>';
-  setHtmlPreserve($('#found'),foundHtml,'found');
-  $('#detect').disabled=isBusy();
-  $('#rePairBtn').disabled=isBusy();
 
   const boardsHtml=(cfg.companyBoards||[]).map(b=>`<span class="chip">${esc(b)}<button class="btn xs ghost" data-rm-board="${esc(b)}" style="padding:0 2px">${ICON('x')}</button></span>`).join('')||'<span class="sub">Kosong</span>';
   if(sig.boards!==boardsHtml){$('#boards').innerHTML=boardsHtml;sig.boards=boardsHtml;}
@@ -2340,7 +2803,8 @@ function renderAi(){
   if(!$('#aiFields').contains(document.activeElement)&&sig.aiFields!==fHtml){$('#aiFields').innerHTML=fHtml;sig.aiFields=fHtml;}
 
   syncInputVal($('#aiStyle'),A.style||'','ai:style');
-  const prHtml=(A.stylePreset||[]).map(x=>`<button class="btn xs" data-st="${esc(x[1])}">${esc(x[0])}</button>`).join('');
+  const spList=Array.isArray(A.stylePreset)?A.stylePreset:Object.entries(A.stylePreset||{});
+  const prHtml=spList.map(x=>`<button class="btn xs" data-st="${esc(x[1])}">${esc(x[0])}</button>`).join('');
   if(sig.aiPreset!==prHtml){$('#aiStylePreset').innerHTML=prHtml;sig.aiPreset=prHtml;}
 
   const kBadge=A.key==='kosong'?'<span class="chip off">Key kosong</span>':`<span class="chip on">${ICON('key')}Key OK</span>`;
@@ -2370,369 +2834,15 @@ async function tick(delay){
   jobTimer=setTimeout(()=>tick(),isBusy()?1400:4500);
 }
 
-// ---------------- UNIFIED DASHBOARD & RESUME ATS ----------------
-let pdfjsPromise=null;
-function loadPdfJs(){
-  if(pdfjsPromise)return pdfjsPromise;
-  pdfjsPromise=new Promise((resolve,reject)=>{
-    if(window.pdfjsLib)return resolve(window.pdfjsLib);
-    const sc=document.createElement('script');
-    sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    sc.onload=()=>{
-      if(window.pdfjsLib){
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        resolve(window.pdfjsLib);
-      }else reject(new Error('pdf.js failed to load'));
-    };
-    sc.onerror=()=>reject(new Error('Cannot load pdf.js (check internet or paste text)'));
-    document.head.appendChild(sc);
-  });
-  return pdfjsPromise;
-}
-
-async function parsePdfFile(file){
-  const lib=await loadPdfJs();
-  const buf=await file.arrayBuffer();
-  const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;
-  let full='';
-  for(let p=1;p<=pdf.numPages;p++){
-    const page=await pdf.getPage(p);
-    const tc=await page.getTextContent();
-    let lastY=null, line='';
-    for(const it of tc.items){
-      const y=Math.round((it.transform||[])[5]||0);
-      if(lastY!==null&&Math.abs(y-lastY)>4){full+=line.trim()+'\n';line='';}
-      line+=(it.str||'')+' ';
-      lastY=y;
-    }
-    if(line.trim())full+=line.trim()+'\n';
-    full+='\n';
-  }
-  return {text:full.trim(), pages:pdf.numPages};
-}
-
-async function handleResumeFile(file){
-  if(!file)return;
-  const name=file.name||'resume';
-  const ext=name.toLowerCase().split('.').pop();
-  toast((LANG==='id'?'Membaca ':'Parsing ')+name+'…','');
-  try{
-    let text='', pages=1;
-    if(ext==='pdf'){
-      const out=await parsePdfFile(file);
-      text=out.text; pages=out.pages;
-    }else if(ext==='docx'){
-      const buf=await file.arrayBuffer();
-      let bin=''; const bytes=new Uint8Array(buf);
-      for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
-      const r=await post('/api/resume/parse_docx',{data:btoa(bin)});
-      if(r.error)throw new Error(r.error);
-      text=r.text||'';
-    }else{
-      text=await file.text();
-    }
-    await runResumeAnalyze(text,name,pages);
-  }catch(e){
-    toast(e.message||'Failed to read file','bad');
-  }
-}
-
-let RES_REQ_ID=0, RES_AI_BUSY=false, RES_JOB_FILTER='all', RES_SHOW_ALL=false;
-function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h)^s.charCodeAt(i);return (h>>>0).toString(36);}
-function getCachedAi(text,lang){
-  try{
-    const c=JSON.parse(localStorage.getItem('qo_resume_ai_v2')||'null');
-    if(c&&c.hash===hashStr(text.slice(0,8000)+'|'+lang)&&c.profile)return c.profile;
-  }catch{}
-  return null;
-}
-function saveCachedAi(text,lang,profile){
-  try{localStorage.setItem('qo_resume_ai_v2',JSON.stringify({hash:hashStr(text.slice(0,8000)+'|'+lang),profile}));}catch{}
-}
-
-async function runResumeAnalyze(text,filename='Pasted Resume',pages=1,jd='',forceAi=false){
-  RES_TEXT=String(text||'').trim();
-  RES_META={filename,pages};
-  if(!RES_TEXT)return toast(LANG==='id'?'Teks CV kosong':'Resume text is empty','warn');
-  const reqId=++RES_REQ_ID;
-  const cachedAi=forceAi?null:getCachedAi(RES_TEXT,LANG);
-  try{
-    // Phase 1: instant rule check (or instant AI-cached DB match!)
-    const r=await post('/api/resume/analyze',{
-      text:RES_TEXT, filename, pages, jd,
-      useAi:false, lang:LANG,
-      aiProfile:cachedAi||undefined,
-    });
-    if(reqId!==RES_REQ_ID)return;
-    if(r.error)return toast(r.error,'bad');
-    RES=r;
-    try{localStorage.setItem('qo_resume',JSON.stringify({text:RES_TEXT.slice(0,25000),filename,pages}));}catch{}
-    $('#resPasteBox').classList.add('hidden');
-    if(r.jdMatch){
-      $('#resJdOut').innerHTML=`<b>${r.jdMatch.matchPct}% match</b> · ${r.jdMatch.matched.length} matched, ${r.jdMatch.missing.length} missing`;
-    }
-    renderDashboard();
-    if(cachedAi&&!forceAi){
-      toast(`AI ATS Score: ${r.atsScore}/100 · ${r.personalStats.matchedCount} matched jobs`,'ok');
-      return;
-    }
-    // Phase 2: automatically run Gemini AI evaluation -> re-rank DB job matches!
-    RES_AI_BUSY=true;
-    renderDashboard();
-    const rAi=await post('/api/resume/analyze',{
-      text:RES_TEXT, filename, pages, jd,
-      useAi:true, lang:LANG,
-    });
-    if(reqId!==RES_REQ_ID)return;
-    RES_AI_BUSY=false;
-    if(rAi&&!rAi.error){
-      RES=rAi;
-      if(rAi.aiUsed&&rAi.aiProfile){
-        saveCachedAi(RES_TEXT,LANG,rAi.aiProfile);
-        toast(`AI ATS Score: ${rAi.atsScore}/100 · ${rAi.personalStats.matchedCount} matched jobs`,'ok');
-      }else{
-        toast(`ATS Score: ${rAi.atsScore}/100 · ${rAi.personalStats.matchedCount} matched jobs`,'ok');
-      }
-      if(rAi.jdMatch){
-        $('#resJdOut').innerHTML=`<b>${rAi.jdMatch.matchPct}% match</b> · ${rAi.jdMatch.matched.length} matched, ${rAi.jdMatch.missing.length} missing`;
-      }
-    }
-    renderDashboard();
-  }catch(e){
-    if(reqId===RES_REQ_ID){RES_AI_BUSY=false;renderDashboard();}
-    toast(e.message,'bad');
-  }
-}
-
-async function loadAnalytics(){
-  try{
-    AN=await api('/api/analytics');
-    renderDashboard();
-  }catch{}
-}
-
-function renderDashboard(){
-  // Sync localized headings/buttons inside Dashboard
-  const drop=$('#resDrop');
-  if(drop){
-    drop.classList.toggle('active',!!RES);
-    $('#resDropTitle').textContent=RES?`${RES.filename} · ATS ${RES.atsScore}/100`:t('dropTitle');
-    $('#resDropSub').textContent=RES
-      ? t('dropActiveSub').replace('{w}',RES.wordCount).replace('{p}',RES.pages)
-      : t('dropSub');
-    $('#resPickBtn span').textContent=t('uploadBtn');
-    $('#resPasteToggle span').textContent=t('pasteBtn');
-    $('#resClearBtn span').textContent=t('resetBtn');
-    $('#resClearBtn').classList.toggle('hidden',!RES);
-    $('#resPasteGo span').textContent=t('analyzeBtn');
-    $('#atsScoreHead').innerHTML=`${ICON('shield')}${esc(t('atsHead'))}`;
-    $('#resAiBtn span').textContent=t('aiRevBtn');
-    $('#resSkillsHead').innerHTML=`${ICON('spark')}${esc(t('skillsHead'))}`;
-    $('#resYourLbl').textContent=t('yourSkillsLbl');
-    $('#resGapLbl').textContent=t('gapSkillsLbl');
-    $('#resRawSummary').innerHTML=`${ICON('eye')}${esc(t('rawSummary'))}`;
-    $('#resJobsHead').innerHTML=`${ICON('bolt')}${esc(t('jobsHead'))} <span class="badge good" id="resJobsCount">${RES?(RES.matchedJobs||[]).length:0}</span>`;
-    $('#resAiCardHead').innerHTML=`${ICON('spark')}${esc(t('aiCardHead'))}`;
-    $('#anDayHead').innerHTML=`${ICON('chart')}${esc(t('anDayHead'))}`;
-    $('#anArrLbl').textContent=t('anArrLbl');
-    $('#anSrcHead').innerHTML=`${ICON('globe')}${esc(t('anSrcHead'))}`;
-    $('#anSkillHead').innerHTML=`${ICON('spark')}${esc(t('anSkillHead'))}`;
-    $('#anRoleHead').innerHTML=`${ICON('users')}${esc(t('anRoleHead'))}`;
-  }
-
-  // Sidebar ATS pill
-  const atsNav=$('#navAtsBadge');
-  if(atsNav){
-    atsNav.classList.toggle('hidden',!RES);
-    if(RES)atsNav.textContent=RES.atsScore;
-  }
-
-  // Dynamic KPI strip: personalized when RES exists, global market otherwise
-  const aiLvl=RES&&RES.aiUsed&&RES.aiProfile?`${RES.aiProfile.candidateLevel}${RES.aiProfile.yearsExp?' · '+RES.aiProfile.yearsExp+'y':''}`:'';
-  const kpi4=RES ? (RES.personalStats.topMissingSkill
-    ? {l:t('kpiTopGap'), v:RES.personalStats.topMissingSkill, s:RES.skillGaps&&RES.skillGaps[0]?`in ${RES.skillGaps[0].jobs} matched jobs`:''}
-    : {l:t('kpiProfile'), v:aiLvl||((RES.detectedRoles||[])[0]||'IT Profile'), s:(RES.detectedRoles||[]).join(' · ')||t('noGaps')}
-  ) : null;
-  const kpis=RES ? [
-    {l:t('kpiAts'), v:`${RES.atsScore}/100`, s:RES.aiUsed?`AI + ATS · ${t('aiRuleSub')} ${RES.ruleScore}`:((RES.detectedRoles||[]).join(' · ')||'IT Profile')},
-    {l:t('kpiMatched'), v:RES.personalStats.matchedCount, s:`${RES.personalStats.highMatchCount} ≥ 60% · avg ${RES.personalStats.avgMatch}%`},
-    {l:t('kpiRemMatch'), v:RES.personalStats.remoteMatches, s:AN?`${AN.arrangements.remote} total remote`:''},
-    kpi4,
-  ] : AN ? [
-    {l:t('kpiTotal'), v:AN.total, s:`${AN.unshared} ${t('unshared').toLowerCase()}`},
-    {l:t('kpiNew24'), v:AN.new24h, s:`${AN.new72h} (≤ 3d)`},
-    {l:t('kpiRemote'), v:AN.arrangements.remote, s:`${AN.total?Math.round(AN.arrangements.remote*100/AN.total):0}% of DB`},
-    {l:t('kpiVerified'), v:`${AN.verifiedPct}%`, s:`${AN.verified} official ATS`},
-  ] : [];
-  if($('#dashKpis')){
-    $('#dashKpis').innerHTML=kpis.map(k=>`<div class="kpi"><span class="k-lbl">${esc(k.l)}</span><span class="k-val">${esc(k.v)}</span><span class="k-sub">${esc(k.s)}</span></div>`).join('');
-  }
-
-  // Personalized ATS + Matched Jobs panel
-  $('#resPanel').classList.toggle('hidden',!RES);
-  if(RES){
-    const sc=RES.atsScore, col=sc>=75?'#10b981':sc>=55?'#f59e0b':'#ef4444';
-    const circ=2*Math.PI*36, off=circ*(1-sc/100);
-    $('#atsRing').innerHTML=`<svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" fill="none" stroke="#f1f5f9" stroke-width="8"/>
-      <circle cx="44" cy="44" r="36" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
-      <div class="ats-num" style="color:${col}">${sc}<small>/ 100</small></div>`;
-    const mBadge=$('#atsModeBadge');
-    if(mBadge){
-      mBadge.classList.remove('hidden');
-      if(RES_AI_BUSY){mBadge.className='badge ai';mBadge.textContent='AI…';}
-      else if(RES.aiUsed){mBadge.className='badge ai';mBadge.textContent='AI + ATS';}
-      else{mBadge.className='badge sc';mBadge.textContent=t('aiRuleSub');}
-    }
-    const aiBtn=$('#resAiBtn');
-    if(aiBtn)aiBtn.disabled=RES_AI_BUSY;
-    const aiCard=$('#resAiCard'), aiOut=$('#resAiOut'), aiBadges=$('#resAiBadges');
-    if(aiCard&&aiOut){
-      if(RES_AI_BUSY){
-        aiCard.classList.remove('hidden');
-        if(aiBadges)aiBadges.innerHTML='';
-        aiOut.innerHTML=`<div class="row" style="gap:8px;color:#4338ca;font-weight:600;padding:4px 0"><span class="spin" style="display:inline-flex">${ICON('spark')}</span><span>${esc(t('aiLoading'))}</span></div>`;
-      }else if(RES.aiUsed&&RES.aiProfile){
-        const P2=RES.aiProfile;
-        aiCard.classList.remove('hidden');
-        if(aiBadges)aiBadges.innerHTML=`<span class="badge ai">${ICON('spark')}${esc(P2.candidateLevel||'Mid')}${P2.yearsExp?` · ${esc(P2.yearsExp)}y`:''}</span>
-          ${P2.workPreference&&P2.workPreference!=='any'?`<span class="badge sc">${esc(P2.workPreference)}</span>`:''}
-          <span class="badge sc">${esc(t('aiRuleSub'))}: ${RES.ruleScore}/100</span>`;
-        aiOut.innerHTML=`${P2.verdict?`<div class="ai-verdict">${esc(P2.verdict)}</div>`:''}
-          ${(P2.targetTitles||[]).length?`<div class="row" style="gap:5px;margin-bottom:2px"><span class="sub" style="font-weight:600">${esc(t('aiTargets'))}:</span>${P2.targetTitles.slice(0,8).map(k=>`<span class="badge sc">${esc(k)}</span>`).join('')}</div>`:''}
-          <div class="ai-cols">
-            <div class="col" style="gap:10px">
-              ${(P2.strengths||[]).length?`<div class="ai-sec"><h3 style="color:#065f46">${esc(t('aiStrengths'))}</h3><ul>${P2.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-              ${P2.summary?`<div class="ai-sec"><h3 style="color:#374151"><span>${esc(t('aiSummary'))}</span><button class="btn xs ghost" type="button" id="copyAiSum">${esc(t('copyBtn'))}</button></h3><div style="color:#1f2937">${esc(P2.summary)}</div></div>`:''}
-            </div>
-            ${(P2.fixes||[]).length?`<div class="ai-sec"><h3 style="color:#92400e">${esc(t('aiFixes'))}</h3><ul>${P2.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-          </div>`;
-        const cp=$('#copyAiSum');
-        if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(P2.summary||'').then(()=>toast(t('copied'),'ok'));};
-      }else if(RES.aiError){
-        aiCard.classList.remove('hidden');
-        if(aiBadges)aiBadges.innerHTML='';
-        aiOut.innerHTML=`<div class="sub">${esc(t('aiOffHint'))} <span style="opacity:.7">(${esc(RES.aiError)})</span></div>`;
-      }else{
-        aiCard.classList.add('hidden');
-      }
-    }
-    const P=RES.pillars||{};
-    const pRows=[[t('pFormat'),P.format||0],[t('pSections'),P.sections||0],[t('pImpact'),P.impact||0],[t('pSkills'),P.skills||0]];
-    $('#atsPillars').innerHTML=pRows.map(([lbl,val])=>{
-      const cls=val>=18?'ok':val>=12?'warn':'bad';
-      return `<div class="bar-row"><span title="${esc(lbl)}">${esc(lbl)}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.round(val*4)}%"></div></div><b>${val}/25</b></div>`;
-    }).join('');
-    $('#atsChecks').innerHTML=(RES.checks||[]).map(c=>{
-      const txt=LANG==='id'?c.id_txt:c.en, tip=LANG==='id'?c.tip_id:c.tip_en;
-      return `<div class="check ${c.ok?'p':'f'}"><span class="ic">${ICON(c.ok?'check':'alert')}</span><span class="t">${esc(txt)}${(!c.ok&&tip)?`<small>${esc(tip)}</small>`:''}</span></div>`;
-    }).join('');
-    $('#resRoleChips').innerHTML=(RES.detectedRoles||[]).map(r=>`<span class="chip on">${esc(r)}</span>`).join('');
-    $('#resYourSkills').innerHTML=(RES.yourSkills||[]).map(s=>`<span class="chip on">${esc(s.skill)}${s.jobs?` <small style="opacity:.7">(${s.jobs})</small>`:''}</span>`).join('')||'<span class="sub">—</span>';
-    const maxGap=Math.max(1,...(RES.skillGaps||[]).map(g=>g.jobs));
-    $('#resSkillGaps').innerHTML=(RES.skillGaps||[]).length?(RES.skillGaps||[]).slice(0,6).map(g=>`<div class="bar-row"><span title="${esc(g.skill)}">${esc(g.skill)}</span><div class="bar-track"><div class="bar-fill warn" style="width:${Math.round(g.jobs*100/maxGap)}%"></div></div><b>${g.jobs}</b></div>`).join(''):`<div class="ok-banner">${ICON('check')}<span>${esc(t('noGaps'))}</span></div>`;
-    $('#resRawPreview').textContent=RES.rawPreview||'';
-
-    $$('#resJobFilter button').forEach(b=>b.classList.toggle('sel',b.dataset.f===RES_JOB_FILTER));
-    const jobs=(RES.matchedJobs||[]).filter(j=>{
-      if(RES_JOB_FILTER==='remote')return (j.arrangement||'').toLowerCase().includes('remote');
-      if(RES_JOB_FILTER==='high')return j.matchPct>=70;
-      return true;
-    });
-    $('#resJobsCount').textContent=jobs.length;
-    const shown=RES_SHOW_ALL?jobs.slice(0,24):jobs.slice(0,6);
-    $('#resMatchedJobs').innerHTML=shown.length?shown.map(j=>`<div class="match-card">
-      <div style="display:flex;flex-direction:column;gap:5px">
-        <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:8px">
-          <div style="min-width:0;flex:1">
-            <div class="row" style="gap:6px;margin-bottom:4px;align-items:center">
-              <span class="match-pct ${j.matchPct>=70?'':'mid'}">${j.matchPct}%</span>
-              <span class="badge sc">${esc(srcLabel(j.source))}</span>
-              ${j.verified?`<span class="badge good">${ICON('shield')}${esc(t('pos_career'))}</span>`:''}
-            </div>
-            <div class="match-title" title="${esc(j.title)}">${esc(j.title)}</div>
-          </div>
-          ${j.url?`<a class="btn xs pri" href="${esc(j.url)}" target="_blank" rel="noopener" style="flex:none">${ICON('link')}${esc(t('openJob'))}</a>`:''}
-        </div>
-        <div class="meta"><i><b>${esc(j.company)}</b></i>${j.location?`<i>· ${esc(j.location)}</i>`:''}${j.arrangement?`<i>· ${esc(j.arrangement)}</i>`:''}${j.salary?`<i>· ${esc(j.salary)}</i>`:''}<i>· ${esc(j.age)}</i></div>
-      </div>
-      ${(j.matchedSkills.length||j.missingSkills.length||(j.reasons&&j.reasons.length))?`<div class="row" style="gap:4px">
-        ${(j.reasons||[]).map(r=>`<span class="badge ai">★ ${esc(r)}</span>`).join('')}
-        ${j.matchedSkills.map(s=>`<span class="badge good">✓ ${esc(s)}</span>`).join('')}
-        ${j.missingSkills.slice(0,3).map(s=>`<span class="badge fl">+ ${esc(s)}</span>`).join('')}
-      </div>`:''}
-    </div>`).join(''):`<div class="sub">${esc(t('noMatches'))}</div>`;
-    const moreWrap=$('#resJobsMoreWrap'), moreBtn=$('#resJobsMoreBtn');
-    if(moreWrap&&moreBtn){
-      const extra=Math.min(24,jobs.length)-6;
-      if(extra>0){
-        moreWrap.classList.remove('hidden');
-        moreBtn.textContent=RES_SHOW_ALL?t('showLess'):t('showMore').replace('{n}',extra);
-      }else{
-        moreWrap.classList.add('hidden');
-      }
-    }
-  }
-
-  // Market Analytics Charts
-  if(AN){
-    const maxD=Math.max(1,...(AN.byDay||[]).map(d=>d.count));
-    $('#anDayBars').innerHTML=(AN.byDay||[]).map(d=>`<div class="day-col"><span class="d-val">${d.count}</span><div class="d-bar" style="height:${Math.max(6,Math.round(d.count*78/maxD))}px"></div><span class="d-lbl">${esc(d.label)}</span></div>`).join('');
-    const aTot=Math.max(1,AN.arrangements.remote+AN.arrangements.hybrid+AN.arrangements.onsite);
-    const pR=Math.round(AN.arrangements.remote*100/aTot), pH=Math.round(AN.arrangements.hybrid*100/aTot), pO=Math.max(0,100-pR-pH);
-    $('#anArrBar').innerHTML=`<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;background:#f1f5f9;margin-bottom:6px">
-      <div style="width:${pR}%;background:#10b981" title="Remote"></div><div style="width:${pH}%;background:#f59e0b" title="Hybrid"></div><div style="width:${pO}%;background:#64748b" title="Onsite"></div>
-    </div><div class="row" style="gap:12px;font-size:11.5px">
-      <span><b style="color:#059669">●</b> Remote ${AN.arrangements.remote} (${pR}%)</span>
-      <span><b style="color:#d97706">●</b> Hybrid ${AN.arrangements.hybrid} (${pH}%)</span>
-      <span><b style="color:#475569">●</b> Onsite ${AN.arrangements.onsite} (${pO}%)</span>
-    </div>`;
-    const maxS=Math.max(1,...(AN.bySource||[]).map(x=>x.count));
-    $('#anSrcBars').innerHTML=(AN.bySource||[]).slice(0,8).map(x=>`<div class="bar-row"><span title="${esc(srcLabel(x.id))}">${esc(srcLabel(x.id))}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.count*100/maxS)}%"></div></div><b>${x.count}</b></div>`).join('');
-    const mySk=new Set((RES&&RES.yourSkills||[]).map(x=>x.skill));
-    const maxSk=Math.max(1,...(AN.topSkills||[]).map(x=>x.count));
-    $('#anSkillBars').innerHTML=(AN.topSkills||[]).slice(0,10).map(x=>`<div class="bar-row"><span title="${esc(x.skill)}">${mySk.has(x.skill)?'✓ ':''}${esc(x.skill)}</span><div class="bar-track"><div class="bar-fill ${mySk.has(x.skill)?'ok':''}" style="width:${Math.round(x.count*100/maxSk)}%"></div></div><b>${x.count}</b></div>`).join('');
-    const maxR=Math.max(1,...(AN.byRole||[]).map(x=>x.count));
-    $('#anRoleBars').innerHTML=(AN.byRole||[]).map(x=>`<div class="bar-row"><span title="${esc(x.role)}">${esc(x.role)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.count*100/maxR)}%"></div></div><b>${x.count}</b></div>`).join('');
-  }
-}
-
-function initDashboardEvents(){
-  const drop=$('#resDrop'), fileIn=$('#resFile');
-  $('#resPickBtn').onclick=e=>{e.stopPropagation();fileIn.click();};
-  drop.onclick=e=>{if(!RES&&!e.target.closest('button'))fileIn.click();};
-  fileIn.onchange=e=>{if(e.target.files&&e.target.files[0])handleResumeFile(e.target.files[0]);fileIn.value='';};
-  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');};
-  drop.ondragleave=()=>drop.classList.remove('drag');
-  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer.files&&e.dataTransfer.files[0])handleResumeFile(e.dataTransfer.files[0]);};
-  $('#resPasteToggle').onclick=e=>{e.stopPropagation();$('#resPasteBox').classList.toggle('hidden');if(!$('#resPasteBox').classList.contains('hidden'))$('#resPasteIn').focus();};
-  $('#resPasteGo').onclick=()=>runResumeAnalyze($('#resPasteIn').value,'Pasted Resume',1,$('#resJdIn').value);
-  $('#resClearBtn').onclick=e=>{e.stopPropagation();RES=null;RES_TEXT='';RES_AI_BUSY=false;RES_SHOW_ALL=false;RES_JOB_FILTER='all';localStorage.removeItem('qo_resume');localStorage.removeItem('qo_resume_ai_v2');renderDashboard();};
-  $('#resJobFilter').onclick=e=>{const b=e.target.closest('button[data-f]');if(!b)return;RES_JOB_FILTER=b.dataset.f;RES_SHOW_ALL=false;renderDashboard();};
-  $('#resJobsMoreBtn').onclick=()=>{RES_SHOW_ALL=!RES_SHOW_ALL;renderDashboard();};
-  $('#resJdGo').onclick=()=>{if(RES_TEXT)runResumeAnalyze(RES_TEXT,RES_META.filename,RES_META.pages,$('#resJdIn').value,false);};
-  $('#resAiBtn').onclick=()=>{
-    if(!RES_TEXT||!RES||RES_AI_BUSY)return;
-    runResumeAnalyze(RES_TEXT,RES_META.filename,RES_META.pages,$('#resJdIn').value,true);
-  };
-  // Auto-restore saved resume from localStorage if present
-  try{
-    const saved=JSON.parse(localStorage.getItem('qo_resume')||'null');
-    if(saved&&saved.text)runResumeAnalyze(saved.text,saved.filename||'Saved Resume',saved.pages||1);
-  }catch{}
-}
-
-// Restore preferred dock mode, size, and open state
+// Restore preferred dock mode, size, and open state (default closed for clean full-viewport layout)
 const savedOpen=localStorage.getItem('lokerDockOpen');
 setDockMode(dockMode);
-if(savedOpen==='0'||(savedOpen===null&&window.innerWidth<=980&&dockMode!=='bottom'))setDockOpen(false);
-else setDockOpen(true);
+setDockOpen(savedOpen==='1');
 initDockResizers();
 buildStaticForms();
 initEvents();
-initDashboardEvents();
 $('#langSw').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang);};
 applyLang();
-loadAnalytics();
 tick();
 </script>
 </body>

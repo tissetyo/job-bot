@@ -1,4 +1,4 @@
-# qo-job
+# job-bot
 
 [English](README.md) | **Bahasa Indonesia**
 
@@ -25,7 +25,7 @@ flowchart LR
 
 ## Fitur Utama
 
-- **Dashboard Terpadu Resume AI + ATS:** Upload CV (`.pdf`, `.docx`, `.txt`) atau tempel teks untuk langsung mendapatkan cek ATS instan lalu otomatis diperkaya **analisa CV terstruktur dari Gemini AI** (skor 0–100 di 4 pilar, level senioritas, kelebihan, perbaikan prioritas, dan ringkasan ATS siap pakai). Mesin pencocok database kemudian **menyesuaikan peringkat loker di `loker.db` berdasarkan skill, target posisi, senioritas, dan filter eksklusi hasil AI**, lengkap dengan **Analisis Celah Skill**, **Pratinjau Teks ATS**, dan tren pasar 7 hari.
+- **Dashboard Pelamar Kerja Terpisah (`mkarjob`):** Fitur upload CV, skor ATS AI, pencocokan loker pelamar, dan generator Cover Letter dipisah ke repositori pendamping (`mkarjob`) yang membaca `loker.db` secara *read-only*, agar repo ini 100% fokus pada agregator loker, verifikasi ATS, dan bot grup WhatsApp.
 - **Agregator 17+ Sumber Loker:** Menarik lowongan IT dari papan ATS resmi perusahaan (`Greenhouse`, `Ashby`, `Lever`), portal Indonesia & Asia (`JobStreet`, `LinkedIn`, `Indeed`, `Kalibrr`, `Cake`, `JobStreet SG/MY`, `LinkedIn Asia`, `Kalibrr SEA`), serta portal remote global (`Himalayas`, `WeWorkRemotely`, `Jobicy`, `RemoteOK`, `Remotive`, `Working Nomads`, `Hacker News`, `Python Jobs`, `Y Combinator`, `Arbeitnow`), ditambah impor HTML simpanan browser lewat folder `incoming/`.
 - **Halaman Karir Resmi sebagai Sumber Kebenaran:** Otomatis memverifikasi loker ke API JSON publik ATS (`boards-api.greenhouse.io`, `api.lever.co`, `api.ashbyhq.com`) dan halaman detail LinkedIn — menimpa klaim lokasi/remote portal yang meleset, membuang loker yang sudah tutup (`404`), dan berjalan otomatis di background saat sistem idle.
 - **Penilaian Mutu & Kelayakan Ketat:** Menyaring penipuan/scam, penalti agen/outsourcing, posisi non-IT, judul bahasa asing non-Inggris/ID, serta loker remote terkunci wilayah luar negeri kecuali eksplisit menerima Indonesia/APAC/Worldwide atau menyediakan Visa Sponsorship/Relokasi.
@@ -50,8 +50,8 @@ flowchart LR
 ### 1. Clone & Konfigurasi
 
 ```bash
-git clone https://github.com/tissetyo/qo-job.git
-cd qo-job
+git clone https://github.com/tissetyo/job-bot.git
+cd job-bot
 cp config.example.json config.json
 ```
 
@@ -126,7 +126,7 @@ python3 loker.py stats
 
 ## Deploy 24/7 (GCP Always Free)
 
-Untuk menjalankan `qo-job` 24/7 di VM `e2-micro` Google Cloud:
+Untuk menjalankan `job-bot` 24/7 di VM `e2-micro` Google Cloud:
 
 ```bash
 export LOKER_GCP_PROJECT="id-project-gcp-kamu"

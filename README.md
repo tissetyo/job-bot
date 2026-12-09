@@ -1,4 +1,4 @@
-# qo-job
+# job-bot
 
 **English** | [Bahasa Indonesia](README.id.md)
 
@@ -25,7 +25,7 @@ flowchart LR
 
 ## Key Features
 
-- **Unified AI + ATS Resume Dashboard:** Upload a resume (`.pdf`, `.docx`, `.txt`) or paste text to get an instant deterministic ATS check followed automatically by **Gemini AI structured CV evaluation** (0–100 score across 4 pillars, seniority level, strengths, priority fixes, and rewritten ATS summary). The database matcher then **adapts `loker.db` job rankings directly to the AI-extracted skills, target titles, seniority level, and exclude filters**, alongside **Skill Gap Analysis**, **ATS Raw Parse Preview**, and 7-day market analytics.
+- **Companion Job-Seeker Web Dashboard (`mkarjob`):** The public AI Resume ATS Scorer, personalized job matcher, and AI Cover Letter generator lives in a dedicated companion repository (`mkarjob`) reading `loker.db` read-only, keeping this repo focused purely on job scraping, verification, and WhatsApp group bot operations.
 - **Multi-Source Job Aggregation (17+ Sources):** Pulls IT jobs from official ATS boards (`Greenhouse`, `Ashby`, `Lever`), Indonesian & SEA portals (`JobStreet`, `LinkedIn`, `Indeed`, `Kalibrr`, `Cake`, `JobStreet SG/MY`, `LinkedIn Asia`, `Kalibrr SEA`), and global remote boards (`Himalayas`, `WeWorkRemotely`, `Jobicy`, `RemoteOK`, `Remotive`, `Working Nomads`, `Hacker News`, `Python Jobs`, `Y Combinator`, `Arbeitnow`), plus browser-saved HTML import via `incoming/`.
 - **Official Career Page as Source of Truth:** Automatically verifies listings against official ATS JSON APIs (`boards-api.greenhouse.io`, `api.lever.co`, `api.ashbyhq.com`) and LinkedIn job detail pages — overwriting inaccurate aggregator locations/remote claims, removing closed (`404`) jobs, and running quietly in the background while idle.
 - **Strict Quality & Eligibility Scoring:** Filters out scams, agencies/outsourcing penalties, non-IT noise, non-English/ID foreign titles, and region-locked remote listings unless Indonesia/APAC/Worldwide or Visa Sponsorship/Relocation is explicitly supported.
@@ -50,8 +50,8 @@ flowchart LR
 ### 1. Clone & Configure
 
 ```bash
-git clone https://github.com/tissetyo/qo-job.git
-cd qo-job
+git clone https://github.com/tissetyo/job-bot.git
+cd job-bot
 cp config.example.json config.json
 ```
 
@@ -126,7 +126,7 @@ python3 loker.py stats
 
 ## 24/7 Deployment (GCP Free Tier)
 
-You can deploy `qo-job` on a Google Cloud `e2-micro` VM:
+You can deploy `job-bot` on a Google Cloud `e2-micro` VM:
 
 ```bash
 export LOKER_GCP_PROJECT="your-gcp-project-id"

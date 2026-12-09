@@ -2770,21 +2770,40 @@ def cmd_verify(conn, args):
 
 # ---------------- keluaran ----------------
 
-def hours(row):
+def ui_lang(lang=None):
+    if lang in ("en", "id"):
+        return lang
+    try:
+        c = json.load(open(CONF_FILE, encoding="utf-8"))
+        if c.get("lang") in ("en", "id"):
+            return c["lang"]
+    except Exception:
+        pass
+    return "en"
+
+
+def hours(row, lang=None):
+    lg = ui_lang(lang)
     if not row["posted_ts"]:
-        return "tanggal belum dicek"
+        return "tanggal belum dicek" if lg == "id" else "date unverified"
     h = (now_utc() - dt.datetime.fromtimestamp(row["posted_ts"], dt.timezone.utc)).total_seconds() / 3600
     if h < 1:
-        return "baru saja"
-    return f"{h:.0f} jam lalu" if h < 48 else f"{h/24:.0f} hari lalu"
+        return "baru saja" if lg == "id" else "just now"
+    if lg == "id":
+        return f"{h:.0f} jam lalu" if h < 48 else f"{h/24:.0f} hari lalu"
+    return f"{h:.0f}h ago" if h < 48 else f"{h/24:.0f}d ago"
 
 
-def natural(text):
-    """Rapikan teks portal biar enak dibaca di WhatsApp: tanpa emoji, kata Indonesia, tanda hubung biasa."""
+def natural(text, lang=None):
+    """Rapikan teks portal biar enak dibaca di WhatsApp: tanpa emoji, tanda hubung biasa."""
+    lg = ui_lang(lang)
     t = str(text or "")
-    for a, b in (("–", "-"), ("—", "-"), ("per month", "per bulan"), ("per year", "per tahun"),
-                 ("per hour", "per jam"), ("per day", "per hari"),
-                 ("a month", "sebulan"), ("an hour", "sejam")):
+    pairs = (("–", "-"), ("—", "-"))
+    if lg == "id":
+        pairs += (("per month", "per bulan"), ("per year", "per tahun"),
+                  ("per hour", "per jam"), ("per day", "per hari"),
+                  ("a month", "sebulan"), ("an hour", "sejam"))
+    for a, b in pairs:
         t = t.replace(a, b)
     return re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]", "", t).strip()
 
@@ -2835,49 +2854,57 @@ def negeri_loker(teks):
     return ""
 
 
-def block(row):
+def block(row, lang=None):
+    lg = ui_lang(lang)
     note = {
-        "AGEN/OUTSOURCING": "dipasang agen tenaga kerja, bukan perusahaan langsung",
-        "TAYANG-LAMA": "sudah lama tayang, pastikan posisinya masih dibuka",
-        "RISIKO-GHOST-JOB": "berulang kali tayang, kemungkinan ghost job",
-        "TANGGAL-TIDAK-JELAS": "tanggal postingnya belum terverifikasi",
+        "AGEN/OUTSOURCING": "dipasang agen tenaga kerja, bukan perusahaan langsung" if lg == "id" else "posted by a staffing agency, not the hiring company directly",
+        "TAYANG-LAMA": "sudah lama tayang, pastikan posisinya masih dibuka" if lg == "id" else "older listing, double-check if still accepting applications",
+        "RISIKO-GHOST-JOB": "berulang kali tayang, kemungkinan ghost job" if lg == "id" else "reposted repeatedly, possible ghost job",
+        "TANGGAL-TIDAK-JELAS": "tanggal postingnya belum terverifikasi" if lg == "id" else "posting date could not be verified",
     }
     flags = [f for f in (row["flags"] or "").split(",") if f and f not in POSITIVE]
-    arr = natural(row["arrangement"])
+    arr = natural(row["arrangement"], lg)
     if arr.lower().replace(" ", "").replace("-", "") in ("onsite", "dikantor", "fulltime", "penuhtime", "penuhwaktu"):
         arr = ""
     bits = []
     for x in (row["company"], row["location"], arr):
         if x and (not bits or x.strip().lower() != bits[-1].strip().lower()):
             bits.append(x)
-    where = natural(" · ".join(bits))
-    lines = ["*" + natural(row["title"]) + "*", where]
+    where = natural(" · ".join(bits), lg)
+    lines = ["*" + natural(row["title"], lg) + "*", where]
     if row["salary"]:
-        lines.append("Gaji " + natural(row["salary"]))
-    lines.append("Tayang " + hours(row))
+        lines.append(("Gaji " if lg == "id" else "Salary: ") + natural(row["salary"], lg))
+    lines.append(("Tayang " if lg == "id" else "Posted ") + hours(row, lg))
     bendera = {f.strip() for f in (row["flags"] or "").split(",") if f.strip()}
-    # Loker dalam negeri tidak perlu bicara visa; yang luar negeri selalu dibawa dengan keterangan
-    # ini, karena itu satu-satunya dasar dia boleh dikirim ke grup (lihat check_id_eligibility).
     if bendera & {"VISA-SPONSOR", "VISA-TIDAK", "REMOTE-GLOBAL", "KHUSUS-LUAR", "LUAR-VISA"} and not ID_LOC_RE.search(
             clean(row["location"]) + " " + clean(row["title"])):
-        negeri = negeri_loker(row["location"])
-        kalau = f"penempatan {negeri} - " if negeri else ""
-        # Remote sedunia disebut lebih dulu: bagi anggota yang melamar dari Indonesia itu jawaban
-        # utamanya (tidak perlu pindah), walaupun iklannya juga bicara sponsor visa.
-        if "REMOTE-GLOBAL" in bendera:
-            lines.append("Visa/relokasi: tidak perlu pindah, remote untuk seluruh dunia")
-        elif "VISA-SPONSOR" in bendera:
-            lines.append("Relokasi: " + kalau + "iklannya menyebut dukungan visa atau bantuan pindah")
-        elif "VISA-TIDAK" in bendera:
-            lines.append("Visa/relokasi: " + kalau + "sponsor visa tidak disebut tersedia untuk posisi ini")
+        negeri = negeri_loker(row["location"]) if lg == "id" else clean(row["location"])
+        if lg == "id":
+            kalau = f"penempatan {negeri} - " if negeri else ""
+            if "REMOTE-GLOBAL" in bendera:
+                lines.append("Visa/relokasi: tidak perlu pindah, remote untuk seluruh dunia")
+            elif "VISA-SPONSOR" in bendera:
+                lines.append("Relokasi: " + kalau + "iklannya menyebut dukungan visa atau bantuan pindah")
+            elif "VISA-TIDAK" in bendera:
+                lines.append("Visa/relokasi: " + kalau + "sponsor visa tidak disebut tersedia untuk posisi ini")
+            else:
+                lines.append("Visa/relokasi: " + kalau +
+                             "belum disebut, pastikan dulu boleh melamar dari Indonesia")
         else:
-            lines.append("Visa/relokasi: " + kalau +
-                         "belum disebut, pastikan dulu boleh melamar dari Indonesia")
+            loc_pre = f"{negeri} - " if negeri else ""
+            if "REMOTE-GLOBAL" in bendera:
+                lines.append("Visa/relocation: no relocation needed, worldwide remote")
+            elif "VISA-SPONSOR" in bendera:
+                lines.append("Relocation: " + loc_pre + "visa sponsorship or relocation support mentioned")
+            elif "VISA-TIDAK" in bendera:
+                lines.append("Visa/relocation: " + loc_pre + "visa sponsorship not available for this role")
+            else:
+                lines.append("Visa/relocation: " + loc_pre + "check international eligibility before applying")
     direct = row["direct_url"] if "direct_url" in row.keys() else ""
     lines.append(direct or row["url"])
     warn_flag = next((f for f in flags if f in note), None)
     if warn_flag:
-        lines += ["", "Catatan: " + note[warn_flag] + "."]
+        lines += ["", ("Catatan: " if lg == "id" else "Note: ") + note[warn_flag] + "."]
     return "\n".join(lines)
 
 
