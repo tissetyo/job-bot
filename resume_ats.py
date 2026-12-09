@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic ATS Resume Checker, Parser (.docx/.txt), Market Analytics & Live Job Matcher.
+"""Hybrid AI + Deterministic ATS Resume Analyzer, Parser (.docx/.txt), Market Analytics & DB Job Matcher.
 
 Zero external dependencies (Python stdlib only). Inspired by Resume-Matcher & OpenResume:
-- Transparent 100-point ATS rubric across 4 pillars (Format/Parseability, Contact/Sections, Impact/Metrics, Skill Signal)
-- Live personalization against loker.db (Top Matched Jobs, Skill Demand Gaps, Market Analytics)
-- Optional Gemini AI deep review using loker.ai_text()
+- Deterministic 100-point ATS baseline across 4 pillars (Format, Sections, Impact, Skills)
+- AI-Powered CV Analysis via Gemini (loker.ai_text) returning structured score, pillars, level,
+  skills, target/exclude job titles, strengths, fixes, and professional summary
+- AI-Driven DB Matcher that adapts loker.db job recommendations to the AI-extracted profile
 """
 import base64, datetime as dt, io, json, re, time, xml.etree.ElementTree as ET, zipfile
 from collections import Counter
@@ -73,6 +74,7 @@ SKILLS = [
     ("Cybersecurity", r"\b(cybersecurity|infosec|pentest|soc|siem|devsecops|owasp)\b", "devops"),
 ]
 COMPILED_SKILLS = [(name, re.compile(pat, re.I), cat) for name, pat, cat in SKILLS]
+CANONICAL_LOWER = {name.lower(): name for name, _, _ in SKILLS}
 
 ROLE_SIGNALS = [
     ("Frontend", r"\b(front[- ]?end|react|vue|angular|next\.?js|tailwind|ui developer)\b", {"frontend"}),
@@ -85,6 +87,21 @@ ROLE_SIGNALS = [
     ("UI/UX & Product", r"\b(ui[- /]?ux|product design|product manager|figma|scrum master)\b", {"design", "product"}),
 ]
 COMPILED_ROLES = [(name, re.compile(pat, re.I), cats) for name, pat, cats in ROLE_SIGNALS]
+
+LEVEL_ORDER = {
+    "intern": 0, "internship": 0, "trainee": 0, "fresh graduate": 0,
+    "junior": 1, "entry": 1, "entry-level": 1, "associate": 1,
+    "mid": 2, "mid-level": 2, "middle": 2, "intermediate": 2,
+    "senior": 3, "sr": 3,
+    "lead": 4, "tech lead": 4, "staff": 4, "principal": 4, "manager": 4, "architect": 4, "head": 4,
+}
+JOB_LEVEL_PATS = [
+    (0, re.compile(r"\b(intern|internship|magang|trainee|fresh\s*grad)\b", re.I)),
+    (1, re.compile(r"\b(junior|jr\.?|entry[- ]?level|associate)\b", re.I)),
+    (2, re.compile(r"\b(mid[- ]?level|middle|intermediate)\b", re.I)),
+    (3, re.compile(r"\b(senior|sr\.?)\b", re.I)),
+    (4, re.compile(r"\b(staff|principal|lead|manager|head of|director|vp|chief|architect)\b", re.I)),
+]
 
 ACTION_VERBS_RE = re.compile(
     r"\b(built|engineered|architected|developed|designed|implemented|led|managed|optimized|improved|"
@@ -132,6 +149,19 @@ def extract_skills(text):
     return found
 
 
+def canonicalize_skill(raw_skill):
+    s = re.sub(r"\s+", " ", str(raw_skill or "")).strip()
+    if not s or len(s) > 40:
+        return ""
+    low = s.lower()
+    if low in CANONICAL_LOWER:
+        return CANONICAL_LOWER[low]
+    for name, pat, _ in COMPILED_SKILLS:
+        if pat.fullmatch(s) or pat.search(s):
+            return name
+    return s
+
+
 def detect_roles(text, skills):
     t = str(text or "")
     cat_counts = Counter(cat for _, cat in skills)
@@ -142,6 +172,30 @@ def detect_roles(text, skills):
             scores.append((sc, rname))
     scores.sort(reverse=True)
     return [r for _, r in scores[:3]]
+
+
+def _clamp_int(v, lo, hi, default=0):
+    try:
+        return max(lo, min(hi, int(round(float(v)))))
+    except Exception:
+        return default
+
+
+def _clean_str_list(v, limit=12, max_len=60):
+    if not isinstance(v, list):
+        return []
+    out, seen = [], set()
+    for x in v:
+        s = re.sub(r"\s+", " ", str(x or "")).strip()[:max_len]
+        if not s:
+            continue
+        k = s.lower()
+        if k not in seen:
+            seen.add(k)
+            out.append(s)
+        if len(out) >= limit:
+            break
+    return out
 
 
 def market_analytics(conn, loker_mod):
@@ -225,8 +279,117 @@ def market_analytics(conn, loker_mod):
     }
 
 
-def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
-    """Deterministic ATS score (0-100) + personalized matching against all active jobs in loker.db."""
+def ai_extract_profile(conn, loker_mod, text, rule_score=0, lang="en"):
+    """Use Gemini AI to deeply evaluate the CV and produce structured scoring & DB-matching signals."""
+    lang_inst = (
+        "Write verdict, strengths, fixes, and summary in clear, natural Bahasa Indonesia."
+        if lang == "id"
+        else "Write verdict, strengths, fixes, and summary in clear, concise English."
+    )
+    prompt = (
+        f"You are a senior tech recruiter, ATS specialist, and job-matching engine. {lang_inst}\n"
+        f"Deterministic baseline parse score: {rule_score}/100.\n"
+        f"Analyze the candidate resume below and return ONLY ONE valid JSON object with these exact keys:\n"
+        f'- "atsScore": integer 0-100 evaluating real ATS readiness & recruiter appeal\n'
+        f'- "pillars": object with integers 0-25 for each key: "format", "sections", "impact", "skills" (sum should roughly match atsScore)\n'
+        f'- "candidateLevel": one of "Intern", "Junior", "Mid", "Senior", "Lead", "Staff"\n'
+        f'- "yearsExp": number (estimated years of professional experience, 0 if student/fresh grad)\n'
+        f'- "primaryRoles": array of 1-3 clear tech role titles in English (e.g. ["Fullstack Engineer", "Backend Engineer"])\n'
+        f'- "skills": array of 5-18 concrete technical skills/frameworks/tools actually evidenced in the resume\n'
+        f'- "targetTitles": array of 5-10 lowercase search keywords/phrases that match ideal job titles in a job database (e.g. ["fullstack", "frontend", "react", "node", "software engineer", "web developer"])\n'
+        f'- "excludeTitles": array of 3-8 lowercase job-title keywords that clearly do NOT fit this candidate (e.g. ["ios", "swift", "sap", "embedded", "data scientist"])\n'
+        f'- "workPreference": one of "remote", "hybrid", "onsite", "any"\n'
+        f'- "locations": array of 1-4 relevant locations/countries inferred from the resume (e.g. ["Indonesia", "Jakarta", "Remote"])\n'
+        f'- "verdict": 1 concise sentence summarizing the candidate profile & market readiness\n'
+        f'- "strengths": array of 2-3 short concrete strengths\n'
+        f'- "fixes": array of 3-4 concrete, high-impact ATS & recruiter improvements\n'
+        f'- "summary": 1 rewritten 2-sentence ATS-friendly professional summary tailored to this candidate\n\n'
+        f"Resume:\n{str(text or '')[:4200]}"
+    )
+    txt, err = loker_mod.ai_text(
+        conn, prompt, want_json=True, max_out=1500, budget_sec=24.0, max_tries=2, per_call_sec=14
+    )
+    if not txt:
+        return None, err or "AI unavailable"
+    d = loker_mod.json_slice(txt)
+    if not isinstance(d, dict):
+        return None, "Invalid AI JSON response"
+
+    p_raw = d.get("pillars") if isinstance(d.get("pillars"), dict) else {}
+    p_fmt = _clamp_int(p_raw.get("format"), 0, 25, 15)
+    p_sec = _clamp_int(p_raw.get("sections"), 0, 25, 15)
+    p_imp = _clamp_int(p_raw.get("impact"), 0, 25, 15)
+    p_skl = _clamp_int(p_raw.get("skills"), 0, 25, 15)
+    pillar_sum = p_fmt + p_sec + p_imp + p_skl
+    ai_score = _clamp_int(d.get("atsScore"), 0, 100, pillar_sum)
+    # Keep pillars consistent if model returned zeroed pillars with a real atsScore
+    if pillar_sum == 0 and ai_score > 0:
+        q = ai_score // 4
+        p_fmt, p_sec, p_imp, p_skl = q, q, q, min(25, ai_score - 3 * q)
+
+    lvl_raw = str(d.get("candidateLevel") or "Mid").strip()
+    valid_lvls = ["Intern", "Junior", "Mid", "Senior", "Lead", "Staff"]
+    lvl = next((x for x in valid_lvls if x.lower() == lvl_raw.lower()), "Mid")
+
+    wp = str(d.get("workPreference") or "any").strip().lower()
+    if wp not in ("remote", "hybrid", "onsite", "any"):
+        wp = "any"
+
+    try:
+        years = max(0, min(40, round(float(d.get("yearsExp") or 0), 1)))
+    except Exception:
+        years = 0
+
+    ai_skills_raw = _clean_str_list(d.get("skills"), limit=20, max_len=40)
+    ai_skills, seen_sk = [], set()
+    for sk in ai_skills_raw:
+        c = canonicalize_skill(sk)
+        if c and c.lower() not in seen_sk:
+            seen_sk.add(c.lower())
+            ai_skills.append(c)
+
+    profile = {
+        "atsScore": ai_score,
+        "pillars": {"format": p_fmt, "sections": p_sec, "impact": p_imp, "skills": p_skl},
+        "candidateLevel": lvl,
+        "yearsExp": years,
+        "primaryRoles": _clean_str_list(d.get("primaryRoles"), limit=3, max_len=45),
+        "skills": ai_skills,
+        "targetTitles": [x.lower() for x in _clean_str_list(d.get("targetTitles"), limit=12, max_len=40)],
+        "excludeTitles": [x.lower() for x in _clean_str_list(d.get("excludeTitles"), limit=10, max_len=35)],
+        "workPreference": wp,
+        "locations": _clean_str_list(d.get("locations"), limit=5, max_len=35),
+        "verdict": str(d.get("verdict") or "").strip()[:240],
+        "strengths": _clean_str_list(d.get("strengths"), limit=4, max_len=180),
+        "fixes": _clean_str_list(d.get("fixes"), limit=5, max_len=200),
+        "summary": str(d.get("summary") or "").strip()[:500],
+    }
+    return profile, ""
+
+
+def _job_level(title):
+    for lvl, pat in JOB_LEVEL_PATS:
+        if pat.search(title or ""):
+            return lvl
+    return None
+
+
+def _compile_kw_pats(keywords):
+    pats = []
+    for kw in keywords or []:
+        k = str(kw or "").strip()
+        if len(k) < 2:
+            continue
+        esc = re.escape(k)
+        # Allow "fullstack" <-> "full-stack", "front end" <-> "front-end"
+        esc = re.sub(r"\\ |\\-", r"[\\s-]+", esc)
+        esc = re.sub(r"(?i)(full|front|back)(stack|end)", r"\1[\\s-]?\2", esc)
+        pats.append((k, re.compile(r"(?<!\w)" + esc + r"(?!\w)", re.I)))
+    return pats
+
+
+def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text="", use_ai=False, lang="en", ai_profile=None):
+    """Hybrid AI + deterministic ATS evaluation and personalized matching against all active jobs in loker.db."""
     raw = str(text or "").strip()
     clean_t = re.sub(r"\s+", " ", raw).strip()
     words = re.findall(r"[A-Za-z0-9+#./-]+", clean_t)
@@ -328,7 +491,6 @@ def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
     # --- Pillar 4: Tech Skill & Market Fit (25 pts) ---
     res_skills_pairs = extract_skills(raw)
     res_skill_names = [s for s, _ in res_skills_pairs]
-    res_skill_set = set(res_skill_names)
     detected_roles = detect_roles(raw, res_skills_pairs)
     p_skills = min(25, len(res_skill_names) * 3) if res_skill_names else 0
     add_chk("skills", len(res_skill_names) >= 5, "warn",
@@ -336,56 +498,141 @@ def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
             "Explicitly list your core languages, frameworks, databases, and cloud tools in a Skills section.",
             "Tulis eksplisit bahasa pemrograman, framework, database, dan cloud tools di bagian Skills.")
 
-    ats_score = max(0, min(100, p_format + p_sections + p_impact + p_skills))
+    rule_pillars = {"format": p_format, "sections": p_sections, "impact": p_impact, "skills": p_skills}
+    rule_score = max(0, min(100, p_format + p_sections + p_impact + p_skills))
 
-    # --- Live Personalization: Match Resume against ALL active jobs in loker.db ---
+    # --- Optional / Primary AI Structured Evaluation ---
+    ai_err = ""
+    ai_data = ai_profile if isinstance(ai_profile, dict) and ai_profile.get("atsScore") is not None else None
+    if use_ai and ai_data is None:
+        ai_data, ai_err = ai_extract_profile(conn, loker_mod, raw, rule_score=rule_score, lang=lang)
+
+    ai_used = bool(ai_data)
+    if ai_used:
+        ats_score = _clamp_int(ai_data.get("atsScore"), 0, 100, rule_score)
+        pillars = ai_data.get("pillars") or rule_pillars
+        # Merge AI-extracted skills + deterministic skills (AI first so priority skills lead)
+        merged_skills, seen_sk = [], set()
+        for sk in (ai_data.get("skills") or []) + res_skill_names:
+            c = canonicalize_skill(sk)
+            if c and c.lower() not in seen_sk:
+                seen_sk.add(c.lower())
+                merged_skills.append(c)
+        res_skill_names = merged_skills
+        if ai_data.get("primaryRoles"):
+            detected_roles = ai_data["primaryRoles"][:3]
+    else:
+        ats_score = rule_score
+        pillars = rule_pillars
+
+    res_skill_set = set(res_skill_names)
+    res_skill_low = {s.lower() for s in res_skill_names}
+    # Compile extra AI skills that are not in canonical COMPILED_SKILLS
+    extra_ai_skill_pats = _compile_kw_pats([s for s in res_skill_names if s.lower() not in CANONICAL_LOWER])
+    target_title_pats = _compile_kw_pats(
+        (ai_data.get("targetTitles") if ai_used else []) + (ai_data.get("primaryRoles") if ai_used else [])
+    )
+    exclude_title_pats = _compile_kw_pats(ai_data.get("excludeTitles") if ai_used else [])
+    cand_lvl_num = LEVEL_ORDER.get(str((ai_data or {}).get("candidateLevel") or "").lower(), None) if ai_used else None
+    work_pref = str((ai_data or {}).get("workPreference") or "any").lower() if ai_used else "any"
+    loc_pats = _compile_kw_pats((ai_data or {}).get("locations") if ai_used else [])
+
+    # --- Live Personalization: Match Resume (AI profile + skills) against ALL active jobs in loker.db ---
     rows = conn.execute("SELECT * FROM listings ORDER BY score DESC, posted_ts DESC").fetchall()
     matched_jobs = []
     missing_counter = Counter()
     your_skill_demand = Counter()
     remote_matches = 0
-    res_role_set = set(detected_roles)
+    # Canonical role bucket set from both AI primaryRoles and rule detected_roles
+    role_blob = " ".join(detected_roles)
+    res_role_set = {rn for rn, pat, _ in COMPILED_ROLES if pat.search(role_blob)} or set(detected_roles)
 
     for r in rows:
         rd = dict(r)
-        job_blob = f"{rd.get('title') or ''} {rd.get('location') or ''} {rd.get('arrangement') or ''}"
-        job_skills = [s for s, _ in extract_skills(job_blob)]
-        for js in job_skills:
-            if js in res_skill_set:
-                your_skill_demand[js] += 1
-        job_roles = [rn for rn, pat, _ in COMPILED_ROLES if pat.search(rd.get("title") or "")]
+        title = rd.get("title") or ""
+        loc = rd.get("location") or ""
+        arr = rd.get("arrangement") or ""
+        job_blob = f"{title} {loc} {arr}"
 
-        matched_sk = [s for s in job_skills if s in res_skill_set]
-        missing_sk = [s for s in job_skills if s not in res_skill_set]
+        # Canonical skills in job + any extra AI skills appearing in job title
+        job_skills = [s for s, _ in extract_skills(job_blob)]
+        for sk_name, sk_pat in extra_ai_skill_pats:
+            if sk_name not in job_skills and sk_pat.search(job_blob):
+                job_skills.append(sk_name)
+
+        for js in job_skills:
+            if js in res_skill_set or js.lower() in res_skill_low:
+                your_skill_demand[js] += 1
+
+        job_roles = [rn for rn, pat, _ in COMPILED_ROLES if pat.search(title)]
+        matched_sk = [s for s in job_skills if s in res_skill_set or s.lower() in res_skill_low]
+        missing_sk = [s for s in job_skills if s not in res_skill_set and s.lower() not in res_skill_low]
         role_hit = bool(res_role_set and set(job_roles) & res_role_set)
 
-        # Compute realistic match percentage (0-98%)
+        # AI target title hits & exclude title hits
+        title_hits = [kw for kw, pat in target_title_pats if pat.search(title)] if ai_used else []
+        excl_hits = [kw for kw, pat in exclude_title_pats if pat.search(title)] if ai_used else []
+
+        # Base match percentage
+        reasons = []
         pct = 0
         if job_skills:
             sk_ratio = len(matched_sk) / len(job_skills)
-            pct = int(round(sk_ratio * 65 + (28 if role_hit else 0) + (5 if len(matched_sk) >= 2 else 0)))
+            pct = int(round(sk_ratio * 58 + (24 if role_hit else 0) + (6 if len(matched_sk) >= 2 else 0)))
+        elif title_hits:
+            pct = 60 + min(22, len(title_hits) * 9)
         elif role_hit:
-            # Job title didn't list specific tech stack (e.g. "Senior Backend Engineer") -> use role + resume breadth
-            pct = 62 + min(20, len(res_skill_names) * 2)
+            pct = 58 + min(18, len(res_skill_names) * 2)
         else:
-            # Fallback title token overlap
-            t_words = {w.lower() for w in re.findall(r"[a-zA-Z]{3,}", rd.get("title") or "")} - {"senior", "junior", "lead", "staff", "manager", "engineer", "developer", "indonesia"}
+            t_words = {w.lower() for w in re.findall(r"[a-zA-Z]{3,}", title)} - {
+                "senior", "junior", "lead", "staff", "manager", "engineer", "developer", "indonesia"
+            }
             r_words = {w.lower() for w in words if len(w) >= 3}
             ov = len(t_words & r_words)
             if ov >= 1:
-                pct = min(55, 25 + ov * 15)
+                pct = min(52, 24 + ov * 14)
 
-        if pct >= 35:
-            if "remote" in (rd.get("arrangement") or "").lower():
+        # AI-guided adjustments
+        if ai_used:
+            if title_hits:
+                if job_skills:
+                    pct += min(16, 8 + len(title_hits) * 4)
+                reasons.append("AI Role Fit")
+            if excl_hits and not matched_sk:
+                pct -= 35
+            elif excl_hits:
+                pct -= 20
+            # Seniority alignment
+            jlvl = _job_level(title)
+            if cand_lvl_num is not None and jlvl is not None:
+                diff = abs(cand_lvl_num - jlvl)
+                if diff == 0:
+                    pct += 10
+                    reasons.append(f"{ai_data['candidateLevel']} Fit")
+                elif diff == 1:
+                    pct += 4
+                elif diff >= 2:
+                    pct -= 20
+            # Work preference & location alignment
+            if work_pref != "any" and work_pref in arr.lower():
+                pct += 6
+                if work_pref == "remote":
+                    reasons.append("Remote Pref")
+            if loc_pats and any(pat.search(loc) for _, pat in loc_pats):
+                pct += 4
+
+        pct = max(0, min(98, pct))
+        if pct >= 38:
+            if "remote" in arr.lower():
                 remote_matches += 1
             for ms in missing_sk:
                 missing_counter[ms] += 1
             matched_jobs.append({
                 "key": rd["key"],
-                "title": rd["title"],
+                "title": title,
                 "company": rd["company"],
-                "location": rd.get("location") or "",
-                "arrangement": rd.get("arrangement") or "",
+                "location": loc,
+                "arrangement": arr,
                 "salary": rd.get("salary") or "",
                 "source": rd.get("source") or "",
                 "sourceLabel": loker_mod.SRC_LABEL.get(rd.get("source") or "", rd.get("source") or ""),
@@ -393,9 +640,10 @@ def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
                 "verified": bool(rd.get("direct_url") or rd.get("source") == "company"),
                 "age": loker_mod.hours(rd),
                 "score": rd.get("score") or 0,
-                "matchPct": min(98, pct),
+                "matchPct": pct,
                 "matchedSkills": matched_sk[:6],
                 "missingSkills": missing_sk[:5],
+                "reasons": reasons[:3],
                 "shared": bool(rd.get("shared_ts")),
             })
 
@@ -410,8 +658,8 @@ def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
     jd_match = None
     if str(jd_text or "").strip():
         jd_skills = [s for s, _ in extract_skills(jd_text)]
-        jd_matched = [s for s in jd_skills if s in res_skill_set]
-        jd_missing = [s for s in jd_skills if s not in res_skill_set]
+        jd_matched = [s for s in jd_skills if s in res_skill_set or s.lower() in res_skill_low]
+        jd_missing = [s for s in jd_skills if s not in res_skill_set and s.lower() not in res_skill_low]
         jd_pct = round(len(jd_matched) * 100 / len(jd_skills)) if jd_skills else 0
         jd_match = {"matchPct": jd_pct, "matched": jd_matched, "missing": jd_missing}
 
@@ -421,12 +669,12 @@ def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
         "pages": pages,
         "wordCount": w_count,
         "atsScore": ats_score,
-        "pillars": {
-            "format": p_format,
-            "sections": p_sections,
-            "impact": p_impact,
-            "skills": p_skills,
-        },
+        "ruleScore": rule_score,
+        "aiUsed": ai_used,
+        "aiError": ai_err,
+        "pillars": pillars,
+        "rulePillars": rule_pillars,
+        "aiProfile": ai_data if ai_used else None,
         "checks": checks,
         "detectedRoles": detected_roles,
         "yourSkills": your_skills_ranked,
@@ -439,33 +687,20 @@ def analyze_resume(conn, loker_mod, text, filename="", pages=1, jd_text=""):
             "remoteMatches": remote_matches,
             "topMissingSkill": skill_gaps[0]["skill"] if skill_gaps else "",
         },
-        "matchedJobs": matched_jobs[:20],
+        "matchedJobs": matched_jobs[:24],
         "jdMatch": jd_match,
     }
 
 
 def ai_resume_review(conn, loker_mod, text, ats_score, missing_skills, lang="en"):
-    """Optional Gemini AI deep review of the uploaded resume."""
-    lang_inst = "Answer in clear, concise Bahasa Indonesia." if lang == "id" else "Answer in clear, concise English."
-    miss = ", ".join(missing_skills[:8]) or "none"
-    prompt = (
-        f"You are a senior tech recruiter & ATS specialist. {lang_inst}\n"
-        f"Current ATS score: {ats_score}/100. Most demanded missing skills in target job market: {miss}.\n"
-        f"Review this resume text and return ONLY 1 JSON object with:\n"
-        f'- "strengths": array of 2-3 short strengths\n'
-        f'- "fixes": array of 3-4 concrete, high-impact ATS & recruiter improvements\n'
-        f'- "summary": 1 rewritten 2-sentence ATS-friendly professional summary tailored to this candidate\n\n'
-        f"Resume:\n{str(text or '')[:3500]}"
-    )
-    txt, err = loker_mod.ai_text(conn, prompt, want_json=True, max_out=900, budget_sec=12.0, max_tries=2)
-    if not txt:
+    """Legacy wrapper: runs full AI profile extraction & returns strengths/fixes/summary."""
+    prof, err = ai_extract_profile(conn, loker_mod, text, rule_score=ats_score, lang=lang)
+    if not prof:
         return {"error": err or "AI unavailable"}
-    d = loker_mod.json_slice(txt)
-    if not isinstance(d, dict):
-        return {"error": "Invalid AI JSON response"}
     return {
         "ok": True,
-        "strengths": [str(x).strip() for x in (d.get("strengths") or []) if str(x).strip()][:4],
-        "fixes": [str(x).strip() for x in (d.get("fixes") or []) if str(x).strip()][:5],
-        "summary": str(d.get("summary") or "").strip(),
+        "strengths": prof["strengths"],
+        "fixes": prof["fixes"],
+        "summary": prof["summary"],
+        "profile": prof,
     }

@@ -371,6 +371,11 @@ input:focus,select:focus{border-color:#6b7280;box-shadow:0 0 0 3px rgba(17,24,39
 .check.f .ic{background:var(--warn-bg);color:var(--warn)}
 .check .t{flex:1;min-width:0;font-size:12.5px;font-weight:600}
 .check .t small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.badge.ai{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+.ai-box{margin-top:10px;padding:11px 12px;border-radius:10px;background:linear-gradient(180deg,#f8faff,#f5f7ff);border:1px solid #e0e7ff;font-size:12px;line-height:1.5}
+.ai-box ul{margin:4px 0 0 16px;padding:0}
+.ai-box li{margin-bottom:2px}
+.ai-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px}
 
 /* TABLE */
 .tbl-wrap{overflow:auto;max-height:calc(100vh - 280px);border:1px solid var(--line-soft);border-radius:8px}
@@ -560,15 +565,18 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
             <div class="grid g2">
               <div class="card">
                 <div class="card-h">
-                  <h2 id="atsScoreHead"><svg><use href="#i-shield"/></svg>ATS Compatibility Score</h2>
-                  <button class="btn xs soft" id="resAiBtn" type="button"><svg><use href="#i-spark"/></svg><span>AI Review</span></button>
+                  <div class="row" style="gap:7px">
+                    <h2 id="atsScoreHead"><svg><use href="#i-shield"/></svg>ATS Compatibility Score</h2>
+                    <span class="badge ai hidden" id="atsModeBadge">AI + ATS</span>
+                  </div>
+                  <button class="btn xs soft" id="resAiBtn" type="button"><svg><use href="#i-spark"/></svg><span>Re-analyze AI</span></button>
                 </div>
                 <div class="ats-head" style="margin-bottom:12px">
                   <div class="ats-ring" id="atsRing"></div>
                   <div class="bar-list" id="atsPillars" style="flex:1 1 180px"></div>
                 </div>
-                <div class="checks" id="atsChecks" style="max-height:220px;overflow:auto"></div>
-                <div id="resAiOut" class="hidden" style="margin-top:10px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--line-soft);font-size:12px"></div>
+                <div id="resAiOut" class="ai-box hidden"></div>
+                <div class="checks" id="atsChecks" style="max-height:200px;overflow:auto;margin-top:10px"></div>
               </div>
 
               <div class="card">
@@ -1043,7 +1051,7 @@ const I18N={
     uploadBtn:'Upload Resume', pasteBtn:'Paste Text', resetBtn:'Reset', analyzeBtn:'Analyze Resume',
     kpiTotal:'Active Jobs', kpiNew24:'New (24h)', kpiRemote:'Remote Jobs', kpiVerified:'ATS Verified',
     kpiAts:'ATS Score', kpiMatched:'Matched Jobs', kpiRemMatch:'Remote Matches', kpiTopGap:'Top Missing Skill',
-    atsHead:'ATS Compatibility Score', aiRevBtn:'AI Review', skillsHead:'Your Skills & Market Gaps',
+    atsHead:'ATS Compatibility Score', aiRevBtn:'Re-analyze AI', aiLoading:'AI is evaluating your CV & tuning DB job matches…', aiStrengths:'Strengths', aiFixes:'Priority Fixes', aiSummary:'ATS Professional Summary', aiTargets:'DB Match Signals', aiRuleSub:'Rule check', aiOffHint:'Enable Gemini API key in Group Bot for AI scoring & smarter DB matching.', skillsHead:'Your Skills & Market Gaps',
     yourSkillsLbl:'Detected in Your Resume', gapSkillsLbl:'Top Missing Skills in Matching Jobs',
     rawSummary:'ATS Raw Parse Preview & JD Compare', jobsHead:'Top Matched Jobs for Your Resume',
     anDayHead:'7-Day Job Trend', anArrLbl:'Work Arrangement', anSrcHead:'Jobs by Source',
@@ -1098,7 +1106,7 @@ const I18N={
     uploadBtn:'Upload CV', pasteBtn:'Tempel Teks', resetBtn:'Reset', analyzeBtn:'Analisa CV',
     kpiTotal:'Total Loker', kpiNew24:'Baru (24 jam)', kpiRemote:'Loker Remote', kpiVerified:'Terverifikasi ATS',
     kpiAts:'Skor ATS', kpiMatched:'Loker Cocok', kpiRemMatch:'Cocok & Remote', kpiTopGap:'Skill Paling Dicari',
-    atsHead:'Skor Kompatibilitas ATS', aiRevBtn:'Review AI', skillsHead:'Skill Kamu & Celah Pasar',
+    atsHead:'Skor Kompatibilitas ATS', aiRevBtn:'Analisa Ulang AI', aiLoading:'AI sedang menilai CV & menyesuaikan loker DB…', aiStrengths:'Kelebihan', aiFixes:'Perbaikan Prioritas', aiSummary:'Ringkasan ATS Siap Pakai', aiTargets:'Kata Kunci Cocok DB', aiRuleSub:'Cek aturan', aiOffHint:'Aktifkan kunci Gemini di menu Bot Grup agar AI ikut menilai CV & mencocokkan loker DB.', skillsHead:'Skill Kamu & Celah Pasar',
     yourSkillsLbl:'Terdeteksi di CV Kamu', gapSkillsLbl:'Skill yang Sering Diminta tapi Belum Ada di CV',
     rawSummary:'Pratinjau Teks ATS & Bandingkan JD', jobsHead:'Loker Paling Cocok untuk CV Kamu',
     anDayHead:'Tren Loker 7 Hari', anArrLbl:'Sistem Kerja', anSrcHead:'Loker per Sumber',
@@ -2386,23 +2394,69 @@ async function handleResumeFile(file){
   }
 }
 
-async function runResumeAnalyze(text,filename='Pasted Resume',pages=1,jd=''){
+let RES_REQ_ID=0, RES_AI_BUSY=false;
+function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h)^s.charCodeAt(i);return (h>>>0).toString(36);}
+function getCachedAi(text,lang){
+  try{
+    const c=JSON.parse(localStorage.getItem('qo_resume_ai_v2')||'null');
+    if(c&&c.hash===hashStr(text.slice(0,8000)+'|'+lang)&&c.profile)return c.profile;
+  }catch{}
+  return null;
+}
+function saveCachedAi(text,lang,profile){
+  try{localStorage.setItem('qo_resume_ai_v2',JSON.stringify({hash:hashStr(text.slice(0,8000)+'|'+lang),profile}));}catch{}
+}
+
+async function runResumeAnalyze(text,filename='Pasted Resume',pages=1,jd='',forceAi=false){
   RES_TEXT=String(text||'').trim();
   RES_META={filename,pages};
   if(!RES_TEXT)return toast(LANG==='id'?'Teks CV kosong':'Resume text is empty','warn');
+  const reqId=++RES_REQ_ID;
+  const cachedAi=forceAi?null:getCachedAi(RES_TEXT,LANG);
   try{
-    const r=await post('/api/resume/analyze',{text:RES_TEXT,filename,pages,jd});
+    // Phase 1: instant rule check (or instant AI-cached DB match!)
+    const r=await post('/api/resume/analyze',{
+      text:RES_TEXT, filename, pages, jd,
+      useAi:false, lang:LANG,
+      aiProfile:cachedAi||undefined,
+    });
+    if(reqId!==RES_REQ_ID)return;
     if(r.error)return toast(r.error,'bad');
     RES=r;
     try{localStorage.setItem('qo_resume',JSON.stringify({text:RES_TEXT.slice(0,25000),filename,pages}));}catch{}
     $('#resPasteBox').classList.add('hidden');
-    $('#resAiOut').classList.add('hidden');
     if(r.jdMatch){
       $('#resJdOut').innerHTML=`<b>${r.jdMatch.matchPct}% match</b> · ${r.jdMatch.matched.length} matched, ${r.jdMatch.missing.length} missing`;
     }
     renderDashboard();
-    toast(`ATS Score: ${r.atsScore}/100 · ${r.personalStats.matchedCount} matched jobs`,'ok');
+    if(cachedAi&&!forceAi){
+      toast(`AI ATS Score: ${r.atsScore}/100 · ${r.personalStats.matchedCount} matched jobs`,'ok');
+      return;
+    }
+    // Phase 2: automatically run Gemini AI evaluation -> re-rank DB job matches!
+    RES_AI_BUSY=true;
+    renderDashboard();
+    const rAi=await post('/api/resume/analyze',{
+      text:RES_TEXT, filename, pages, jd,
+      useAi:true, lang:LANG,
+    });
+    if(reqId!==RES_REQ_ID)return;
+    RES_AI_BUSY=false;
+    if(rAi&&!rAi.error){
+      RES=rAi;
+      if(rAi.aiUsed&&rAi.aiProfile){
+        saveCachedAi(RES_TEXT,LANG,rAi.aiProfile);
+        toast(`AI ATS Score: ${rAi.atsScore}/100 · ${rAi.personalStats.matchedCount} matched jobs`,'ok');
+      }else{
+        toast(`ATS Score: ${rAi.atsScore}/100 · ${rAi.personalStats.matchedCount} matched jobs`,'ok');
+      }
+      if(rAi.jdMatch){
+        $('#resJdOut').innerHTML=`<b>${rAi.jdMatch.matchPct}% match</b> · ${rAi.jdMatch.matched.length} matched, ${rAi.jdMatch.missing.length} missing`;
+      }
+    }
+    renderDashboard();
   }catch(e){
+    if(reqId===RES_REQ_ID){RES_AI_BUSY=false;renderDashboard();}
     toast(e.message,'bad');
   }
 }
@@ -2450,8 +2504,9 @@ function renderDashboard(){
   }
 
   // Dynamic KPI strip: personalized when RES exists, global market otherwise
+  const aiLvl=RES&&RES.aiUsed&&RES.aiProfile?`${RES.aiProfile.candidateLevel}${RES.aiProfile.yearsExp?' · '+RES.aiProfile.yearsExp+'y':''}`:'';
   const kpis=RES ? [
-    {l:t('kpiAts'), v:`${RES.atsScore}/100`, s:(RES.detectedRoles||[]).join(' · ')||'IT Profile'},
+    {l:t('kpiAts'), v:`${RES.atsScore}/100`, s:RES.aiUsed?`AI + ATS${aiLvl?' · '+aiLvl:''} (${t('aiRuleSub')} ${RES.ruleScore})`:((RES.detectedRoles||[]).join(' · ')||'IT Profile')},
     {l:t('kpiMatched'), v:RES.personalStats.matchedCount, s:`${RES.personalStats.highMatchCount} ≥ 60% · avg ${RES.personalStats.avgMatch}%`},
     {l:t('kpiRemMatch'), v:RES.personalStats.remoteMatches, s:AN?`${AN.arrangements.remote} total remote`:''},
     {l:t('kpiTopGap'), v:RES.personalStats.topMissingSkill||'—', s:RES.skillGaps&&RES.skillGaps[0]?`in ${RES.skillGaps[0].jobs} matched jobs`:t('noGaps')},
@@ -2473,6 +2528,40 @@ function renderDashboard(){
     $('#atsRing').innerHTML=`<svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" fill="none" stroke="#f1f5f9" stroke-width="8"/>
       <circle cx="44" cy="44" r="36" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
       <div class="ats-num" style="color:${col}">${sc}<small>/ 100</small></div>`;
+    const mBadge=$('#atsModeBadge');
+    if(mBadge){
+      mBadge.classList.remove('hidden');
+      if(RES_AI_BUSY){mBadge.className='badge ai';mBadge.textContent='AI…';}
+      else if(RES.aiUsed){mBadge.className='badge ai';mBadge.textContent='AI + ATS';}
+      else{mBadge.className='badge sc';mBadge.textContent=t('aiRuleSub');}
+    }
+    const aiBtn=$('#resAiBtn');
+    if(aiBtn)aiBtn.disabled=RES_AI_BUSY;
+    const aiOut=$('#resAiOut');
+    if(aiOut){
+      if(RES_AI_BUSY){
+        aiOut.classList.remove('hidden');
+        aiOut.innerHTML=`<div class="row" style="gap:7px;color:#4338ca;font-weight:600"><span class="spin" style="display:inline-flex">${ICON('spark')}</span><span>${esc(t('aiLoading'))}</span></div>`;
+      }else if(RES.aiUsed&&RES.aiProfile){
+        const P2=RES.aiProfile;
+        aiOut.classList.remove('hidden');
+        aiOut.innerHTML=`<div class="ai-meta">
+            <span class="badge ai">${ICON('spark')}${esc(P2.candidateLevel||'Mid')}${P2.yearsExp?` · ${esc(P2.yearsExp)}y`:''}</span>
+            ${P2.workPreference&&P2.workPreference!=='any'?`<span class="badge sc">${esc(P2.workPreference)}</span>`:''}
+            <span class="sub">${esc(t('aiRuleSub'))}: <b>${RES.ruleScore}/100</b></span>
+          </div>
+          ${P2.verdict?`<div style="font-weight:600;color:#1e1b4b;margin-bottom:6px">${esc(P2.verdict)}</div>`:''}
+          ${(P2.targetTitles||[]).length?`<div class="row" style="gap:4px;margin-bottom:7px"><span class="sub" style="font-weight:600">${esc(t('aiTargets'))}:</span>${P2.targetTitles.slice(0,7).map(k=>`<span class="badge sc">${esc(k)}</span>`).join('')}</div>`:''}
+          ${(P2.strengths||[]).length?`<div style="margin-bottom:5px"><b style="color:#065f46">${esc(t('aiStrengths'))}:</b><ul>${P2.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+          ${(P2.fixes||[]).length?`<div style="margin-bottom:5px"><b style="color:#92400e">${esc(t('aiFixes'))}:</b><ul>${P2.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+          ${P2.summary?`<div><b>${esc(t('aiSummary'))}:</b><div class="wa" style="margin-top:4px;background:#fff">${esc(P2.summary)}</div></div>`:''}`;
+      }else if(RES.aiError){
+        aiOut.classList.remove('hidden');
+        aiOut.innerHTML=`<div class="sub">${esc(t('aiOffHint'))} <span style="opacity:.7">(${esc(RES.aiError)})</span></div>`;
+      }else{
+        aiOut.classList.add('hidden');
+      }
+    }
     const P=RES.pillars||{};
     const pRows=[[t('pFormat'),P.format||0],[t('pSections'),P.sections||0],[t('pImpact'),P.impact||0],[t('pSkills'),P.skills||0]];
     $('#atsPillars').innerHTML=pRows.map(([lbl,val])=>{
@@ -2503,7 +2592,8 @@ function renderDashboard(){
         </div>
         ${j.url?`<a class="btn xs pri" href="${esc(j.url)}" target="_blank" rel="noopener">${ICON('link')}${esc(t('openJob'))}</a>`:''}
       </div>
-      ${(j.matchedSkills.length||j.missingSkills.length)?`<div class="row" style="gap:4px">
+      ${(j.matchedSkills.length||j.missingSkills.length||(j.reasons&&j.reasons.length))?`<div class="row" style="gap:4px">
+        ${(j.reasons||[]).map(r=>`<span class="badge ai">★ ${esc(r)}</span>`).join('')}
         ${j.matchedSkills.map(s=>`<span class="badge good">✓ ${esc(s)}</span>`).join('')}
         ${j.missingSkills.map(s=>`<span class="badge fl">+ ${esc(s)}</span>`).join('')}
       </div>`:''}
@@ -2543,23 +2633,12 @@ function initDashboardEvents(){
   drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer.files&&e.dataTransfer.files[0])handleResumeFile(e.dataTransfer.files[0]);};
   $('#resPasteToggle').onclick=e=>{e.stopPropagation();$('#resPasteBox').classList.toggle('hidden');if(!$('#resPasteBox').classList.contains('hidden'))$('#resPasteIn').focus();};
   $('#resPasteGo').onclick=()=>runResumeAnalyze($('#resPasteIn').value,'Pasted Resume',1,$('#resJdIn').value);
-  $('#resClearBtn').onclick=e=>{e.stopPropagation();RES=null;RES_TEXT='';localStorage.removeItem('qo_resume');renderDashboard();};
+  $('#resClearBtn').onclick=e=>{e.stopPropagation();RES=null;RES_TEXT='';RES_AI_BUSY=false;localStorage.removeItem('qo_resume');localStorage.removeItem('qo_resume_ai_v2');renderDashboard();};
   $('#resRemoteOnly').onchange=()=>renderDashboard();
-  $('#resJdGo').onclick=()=>{if(RES_TEXT)runResumeAnalyze(RES_TEXT,RES_META.filename,RES_META.pages,$('#resJdIn').value);};
-  $('#resAiBtn').onclick=async e=>{
-    if(!RES_TEXT||!RES)return;
-    const b=e.currentTarget; b.disabled=true;
-    const out=$('#resAiOut'); out.classList.remove('hidden'); out.textContent='Analyzing with Gemini AI…';
-    try{
-      const r=await post('/api/resume/ai',{text:RES_TEXT,atsScore:RES.atsScore,missingSkills:(RES.skillGaps||[]).map(g=>g.skill),lang:LANG});
-      if(r.error){out.innerHTML=`<span class="sub" style="color:#b91c1c">${esc(r.error)}</span>`;}
-      else{
-        out.innerHTML=`<div><b>Strengths:</b><ul>${(r.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-          <div style="margin-top:6px"><b>Top Fixes:</b><ul>${(r.fixes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-          ${r.summary?`<div style="margin-top:6px"><b>ATS Summary:</b><div class="wa" style="margin-top:4px">${esc(r.summary)}</div></div>`:''}`;
-      }
-    }catch(ex){out.textContent=ex.message;}
-    finally{b.disabled=false;}
+  $('#resJdGo').onclick=()=>{if(RES_TEXT)runResumeAnalyze(RES_TEXT,RES_META.filename,RES_META.pages,$('#resJdIn').value,false);};
+  $('#resAiBtn').onclick=()=>{
+    if(!RES_TEXT||!RES||RES_AI_BUSY)return;
+    runResumeAnalyze(RES_TEXT,RES_META.filename,RES_META.pages,$('#resJdIn').value,true);
   };
   // Auto-restore saved resume from localStorage if present
   try{

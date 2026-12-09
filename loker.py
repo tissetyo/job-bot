@@ -3747,7 +3747,7 @@ def ai_ping_last(conn, jam=24):
     return [{"model": r["model"], "ms": r["ms"], "ok": r["ok"], "pesan": r["msg"], "ts": r["ts"]} for r in rows]
 
 
-def ai_text(conn, prompt, want_json=False, max_out=400, budget_sec=8.0, max_tries=2):
+def ai_text(conn, prompt, want_json=False, max_out=400, budget_sec=8.0, max_tries=2, per_call_sec=5):
     """Satu panggilan Gemini dengan batas waktu ketat agar balasan grup tidak pernah menggantung."""
     cfg = ai_conf()
     if not cfg["enabled"]:
@@ -3774,7 +3774,8 @@ def ai_text(conn, prompt, want_json=False, max_out=400, budget_sec=8.0, max_trie
             break
         if used >= int(cfg["maxCallsPerHour"]):
             return "", "batas " + str(cfg["maxCallsPerHour"]) + " panggilan/jam tercapai"
-        fast_cfg = dict(cfg, timeoutSec=min(int(cfg.get("timeoutSec") or 5), 5, max(2, int(rem))))
+        cap_sec = max(5, int(per_call_sec or 5))
+        fast_cfg = dict(cfg, timeoutSec=min(max(int(cfg.get("timeoutSec") or 5), cap_sec), cap_sec, max(2, int(rem))))
         t0 = time.time()
         try:
             j = ai_gen(model, prompt, gc, fast_cfg, key)

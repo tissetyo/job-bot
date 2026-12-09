@@ -1387,6 +1387,9 @@ class H(BaseHTTPRequestHandler):
                         filename=str(body.get("filename") or ""),
                         pages=int(body.get("pages") or 1),
                         jd_text=str(body.get("jd") or ""),
+                        use_ai=bool(body.get("useAi")),
+                        lang=str(body.get("lang") or "en"),
+                        ai_profile=body.get("aiProfile") if isinstance(body.get("aiProfile"), dict) else None,
                     ))
                 finally:
                     conn.close()
