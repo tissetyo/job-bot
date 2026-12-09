@@ -8,6 +8,35 @@
 .lang-sw{display:inline-flex;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#f9fafb}
 .lang-sw button{border:0;background:transparent;padding:4px 8px;font:600 11px/1.2 inherit;color:#6b7280;cursor:pointer}
 .lang-sw button.sel{background:#111827;color:#fff}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:11px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.kpi .k-lbl{font-size:11.5px;color:#6b7280;font-weight:500}
+.kpi .k-val{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#111827;line-height:1.15}
+.kpi .k-sub{font-size:11px;color:#6b7280}
+.dropzone{border:1.5px dashed #cbd5e1;border-radius:12px;padding:16px;background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer;transition:.15s}
+.dropzone:hover,.dropzone.drag{border-color:#2563eb;background:#eff6ff}
+.dropzone.active{border-style:solid;border-color:#10b981;background:linear-gradient(135deg,#ecfdf5 0%,#f8fafc 100%);cursor:default}
+.ats-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ats-ring{width:88px;height:88px;position:relative;flex:0 0 88px}
+.ats-ring svg{width:88px;height:88px;transform:rotate(-90deg)}
+.ats-ring .ats-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:22px;line-height:1}
+.ats-ring .ats-num small{font-size:10px;font-weight:500;color:#6b7280;margin-top:2px}
+.bar-list{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:126px 1fr 38px;align-items:center;gap:8px;font-size:12px}
+.bar-track{height:8px;background:#f1f5f9;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:#2563eb;transition:width .25s}
+.bar-fill.ok{background:#10b981}
+.bar-fill.warn{background:#f59e0b}
+.bar-fill.bad{background:#ef4444}
+.match-card{border:1px solid #e5e7eb;border-radius:10px;padding:11px 13px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.match-pct{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.match-pct.mid{background:#fef3c7;color:#b45309;border-color:#fde68a}
+.day-bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:12px}
+.day-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.day-col .d-val{font-size:10.5px;font-weight:600;color:#374151}
+.day-col .d-bar{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:#3b82f6;min-height:4px}
+.day-col .d-lbl{font-size:10.5px;color:#6b7280}
 :root{
   --bg:#f7f8fa;
   --sidebar:#fbfbfc;
@@ -432,6 +461,8 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
 <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><rect x="6" y="10" width="3" height="6" rx=".6"/><rect x="11" y="6" width="3" height="10" rx=".6"/><rect x="16" y="12" width="3" height="4" rx=".6"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
 </defs></svg>
 
 <div class="backdrop" id="backdrop"></div>
@@ -448,9 +479,10 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
     </div>
 
     <nav class="nav" id="nav">
-      <div class="nav-sec">Utama</div>
-      <button data-v="home" class="sel"><svg><use href="#i-send"/></svg><span>Kirim Loker</span><span class="nav-pill" id="navQBadge">0</span></button>
-      <button data-v="db"><svg><use href="#i-db"/></svg><span>Semua Loker</span><span class="nav-pill" id="navDbBadge">0</span></button>
+      <div class="nav-sec">Main</div>
+      <button data-v="dash" class="sel"><svg><use href="#i-chart"/></svg><span>Dashboard</span><span class="nav-pill hidden" id="navAtsBadge">0</span></button>
+      <button data-v="home"><svg><use href="#i-send"/></svg><span>Send Jobs</span><span class="nav-pill" id="navQBadge">0</span></button>
+      <button data-v="db"><svg><use href="#i-db"/></svg><span>All Jobs</span><span class="nav-pill" id="navDbBadge">0</span></button>
       <div class="nav-sec">Otomasi</div>
       <button data-v="sched"><svg><use href="#i-clock"/></svg><span>Jadwal &amp; Grup</span><i class="dot" id="navSchedDot" style="margin-left:auto"></i></button>
       <button data-v="ai"><svg><use href="#i-spark"/></svg><span>Bot Grup</span><i class="dot" id="navLisDot" style="margin-left:auto"></i></button>
@@ -492,8 +524,112 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
     <main class="work">
       <div class="work-in">
 
+        <!-- VIEW 0: UNIFIED DASHBOARD & RESUME ATS -->
+        <section id="v-dash" class="col">
+          <!-- Resume Upload / Active Profile Banner -->
+          <div class="card">
+            <div class="dropzone" id="resDrop">
+              <input type="file" id="resFile" accept=".pdf,.docx,.txt,.md" class="hidden">
+              <div style="width:40px;height:40px;border-radius:10px;background:#111827;color:#fff;display:grid;place-items:center;flex:0 0 40px">
+                <svg style="width:20px;height:20px"><use href="#i-upload"/></svg>
+              </div>
+              <div style="flex:1 1 220px;min-width:0">
+                <b id="resDropTitle" style="font-size:14px;display:block">Upload your Resume (PDF, DOCX, TXT)</b>
+                <span class="sub" id="resDropSub">Instant ATS Score, skill gap detection, and personalized job matches from the database.</span>
+              </div>
+              <div class="row" style="gap:6px">
+                <button class="btn pri sm" id="resPickBtn" type="button"><svg><use href="#i-upload"/></svg><span>Upload Resume</span></button>
+                <button class="btn sm" id="resPasteToggle" type="button"><span>Paste Text</span></button>
+                <button class="btn sm ghost hidden" id="resClearBtn" type="button" style="color:#b91c1c"><svg><use href="#i-x"/></svg><span>Reset</span></button>
+              </div>
+            </div>
+            <div id="resPasteBox" class="col hidden" style="margin-top:10px;gap:8px">
+              <textarea id="resPasteIn" rows="6" placeholder="Paste your resume text here…" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font:12.5px/1.45 inherit;resize:vertical"></textarea>
+              <div class="row">
+                <button class="btn pri sm" id="resPasteGo" type="button"><span>Analyze Resume</span></button>
+                <span class="sub" id="resStatusTxt"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic KPI Strip (Global Market -> Adapts to Resume when uploaded) -->
+          <div class="kpi-grid" id="dashKpis"></div>
+
+          <!-- Personalized ATS Score + Skill Gap + Raw Parse (Visible once resume uploaded) -->
+          <div id="resPanel" class="col hidden">
+            <div class="grid g2">
+              <div class="card">
+                <div class="card-h">
+                  <h2 id="atsScoreHead"><svg><use href="#i-shield"/></svg>ATS Compatibility Score</h2>
+                  <button class="btn xs soft" id="resAiBtn" type="button"><svg><use href="#i-spark"/></svg><span>AI Review</span></button>
+                </div>
+                <div class="ats-head" style="margin-bottom:12px">
+                  <div class="ats-ring" id="atsRing"></div>
+                  <div class="bar-list" id="atsPillars" style="flex:1 1 180px"></div>
+                </div>
+                <div class="checks" id="atsChecks" style="max-height:220px;overflow:auto"></div>
+                <div id="resAiOut" class="hidden" style="margin-top:10px;padding:10px;border-radius:8px;background:#f8fafc;border:1px solid var(--line-soft);font-size:12px"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-h">
+                  <h2 id="resSkillsHead"><svg><use href="#i-spark"/></svg>Your Skills &amp; Market Gaps</h2>
+                  <span class="chips" id="resRoleChips"></span>
+                </div>
+                <div class="sub" id="resYourLbl" style="margin-bottom:5px;font-weight:600">Detected in Your Resume</div>
+                <div class="row" id="resYourSkills" style="margin-bottom:12px;gap:5px"></div>
+                <div class="sub" id="resGapLbl" style="margin-bottom:5px;font-weight:600">Top Missing Skills in Matching Jobs</div>
+                <div class="bar-list" id="resSkillGaps" style="margin-bottom:12px"></div>
+                <details class="dbg">
+                  <summary id="resRawSummary"><svg><use href="#i-eye"/></svg>ATS Raw Parse Preview &amp; JD Compare</summary>
+                  <div class="col" style="gap:8px;margin-top:8px">
+                    <textarea id="resJdIn" rows="3" placeholder="Optional: paste a target Job Description to check exact keyword match…" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:12px/1.4 inherit"></textarea>
+                    <div class="row"><button class="btn xs pri" id="resJdGo" type="button">Compare JD</button><span class="sub" id="resJdOut"></span></div>
+                    <pre class="wa" id="resRawPreview" style="max-height:150px;overflow:auto;margin:0;font-size:11px"></pre>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <!-- Personalized Matched Jobs from DB -->
+            <div class="card">
+              <div class="card-h">
+                <h2 id="resJobsHead"><svg><use href="#i-bolt"/></svg>Top Matched Jobs for Your Resume <span class="badge good" id="resJobsCount">0</span></h2>
+                <label class="sw"><input type="checkbox" id="resRemoteOnly"><span class="track"></span>Remote</label>
+              </div>
+              <div class="col" id="resMatchedJobs" style="gap:8px"></div>
+            </div>
+          </div>
+
+          <!-- Market Analytics Charts (Highlights your skills when resume is active!) -->
+          <div class="grid g2">
+            <div class="card">
+              <div class="card-h"><h2 id="anDayHead"><svg><use href="#i-chart"/></svg>7-Day Job Trend</h2></div>
+              <div class="day-bars" id="anDayBars"></div>
+              <div class="divider"></div>
+              <div class="sub" id="anArrLbl" style="margin-bottom:6px;font-weight:600">Work Arrangement</div>
+              <div id="anArrBar"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2 id="anSrcHead"><svg><use href="#i-globe"/></svg>Jobs by Source</h2></div>
+              <div class="bar-list" id="anSrcBars"></div>
+            </div>
+          </div>
+
+          <div class="grid g2">
+            <div class="card">
+              <div class="card-h"><h2 id="anSkillHead"><svg><use href="#i-spark"/></svg>Most In-Demand Tech Skills</h2></div>
+              <div class="bar-list" id="anSkillBars"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2 id="anRoleHead"><svg><use href="#i-users"/></svg>Jobs by Role Category</h2></div>
+              <div class="bar-list" id="anRoleBars"></div>
+            </div>
+          </div>
+        </section>
+
         <!-- VIEW 1: KIRIM LOKER -->
-        <section id="v-home" class="col">
+        <section id="v-home" class="col hidden">
           <!-- Setup card (auto-hidden when ready) -->
           <div class="card hidden" id="setupCard">
             <div class="card-h">
@@ -887,7 +1023,8 @@ const ICON=(n,cls='')=>`<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mask=s=>String(s).replace(/\d{6,}(?=@)/g,m=>'\u2026'+m.slice(-3));
 
-let S=null, cur='home', dockMode=localStorage.getItem('lokerDockMode')||'stack', jobTimer=null, qrTick=0, dbLoaded=false, sendJidsInit=false;
+let S=null, cur='dash', dockMode=localStorage.getItem('lokerDockMode')||'stack', jobTimer=null, qrTick=0, dbLoaded=false, sendJidsInit=false;
+let AN=null, RES=null, RES_TEXT='', RES_META={filename:'',pages:1};
 const sig={};
 const dirtyFields=new Set();
 const armTimers=new Map();
@@ -900,7 +1037,19 @@ const I18N={
   en:{
     brand:'qo-job', waActive:'WhatsApp connected', waNeed:'Pair WhatsApp', loading:'Loading…',
     navMain:'Main', navAuto:'Automation', navSys:'System',
-    v_home:'Send Jobs', v_db:'All Jobs', v_sched:'Schedule & Groups', v_ai:'Group Bot', v_set:'Settings',
+    v_dash:'Dashboard', v_home:'Send Jobs', v_db:'All Jobs', v_sched:'Schedule & Groups', v_ai:'Group Bot', v_set:'Settings',
+    dropTitle:'Upload your Resume (PDF, DOCX, TXT)', dropSub:'Instant ATS Score, skill gap detection, and personalized job matches from the database.',
+    dropActiveSub:'Dashboard is personalized to your resume · {w} words · {p} page(s)',
+    uploadBtn:'Upload Resume', pasteBtn:'Paste Text', resetBtn:'Reset', analyzeBtn:'Analyze Resume',
+    kpiTotal:'Active Jobs', kpiNew24:'New (24h)', kpiRemote:'Remote Jobs', kpiVerified:'ATS Verified',
+    kpiAts:'ATS Score', kpiMatched:'Matched Jobs', kpiRemMatch:'Remote Matches', kpiTopGap:'Top Missing Skill',
+    atsHead:'ATS Compatibility Score', aiRevBtn:'AI Review', skillsHead:'Your Skills & Market Gaps',
+    yourSkillsLbl:'Detected in Your Resume', gapSkillsLbl:'Top Missing Skills in Matching Jobs',
+    rawSummary:'ATS Raw Parse Preview & JD Compare', jobsHead:'Top Matched Jobs for Your Resume',
+    anDayHead:'7-Day Job Trend', anArrLbl:'Work Arrangement', anSrcHead:'Jobs by Source',
+    anSkillHead:'Most In-Demand Tech Skills', anRoleHead:'Jobs by Role Category',
+    pFormat:'Format & Parse', pSections:'Sections & Contact', pImpact:'Impact & Metrics', pSkills:'Tech Skills',
+    openJob:'Apply / Open', noMatches:'No matching jobs found for this filter.', noGaps:'Great coverage — no major missing skills!',
     footSched:'Schedule', footBot:'Bot @loker', quit:'Shut Down Panel',
     topPull:'Update DB', activity:'Activity',
     setupTitle:'Complete setup', qrWait:'Preparing QR…', qrHelp:'Scan via WhatsApp → Linked Devices',
@@ -943,7 +1092,19 @@ const I18N={
   id:{
     brand:'Panel Loker', waActive:'WhatsApp aktif', waNeed:'Perlu tautkan WA', loading:'Memuat…',
     navMain:'Utama', navAuto:'Otomasi', navSys:'Sistem',
-    v_home:'Kirim Loker', v_db:'Semua Loker', v_sched:'Jadwal & Grup', v_ai:'Bot Grup', v_set:'Pengaturan',
+    v_dash:'Dashboard', v_home:'Kirim Loker', v_db:'Semua Loker', v_sched:'Jadwal & Grup', v_ai:'Bot Grup', v_set:'Pengaturan',
+    dropTitle:'Upload Resume / CV kamu (PDF, DOCX, TXT)', dropSub:'Cek skor ATS instan, deteksi skill yang kurang, dan rekomendasi loker cocok dari database.',
+    dropActiveSub:'Dashboard disesuaikan dengan CV kamu · {w} kata · {p} halaman',
+    uploadBtn:'Upload CV', pasteBtn:'Tempel Teks', resetBtn:'Reset', analyzeBtn:'Analisa CV',
+    kpiTotal:'Total Loker', kpiNew24:'Baru (24 jam)', kpiRemote:'Loker Remote', kpiVerified:'Terverifikasi ATS',
+    kpiAts:'Skor ATS', kpiMatched:'Loker Cocok', kpiRemMatch:'Cocok & Remote', kpiTopGap:'Skill Paling Dicari',
+    atsHead:'Skor Kompatibilitas ATS', aiRevBtn:'Review AI', skillsHead:'Skill Kamu & Celah Pasar',
+    yourSkillsLbl:'Terdeteksi di CV Kamu', gapSkillsLbl:'Skill yang Sering Diminta tapi Belum Ada di CV',
+    rawSummary:'Pratinjau Teks ATS & Bandingkan JD', jobsHead:'Loker Paling Cocok untuk CV Kamu',
+    anDayHead:'Tren Loker 7 Hari', anArrLbl:'Sistem Kerja', anSrcHead:'Loker per Sumber',
+    anSkillHead:'Skill Tech Paling Dicari', anRoleHead:'Loker per Kategori Peran',
+    pFormat:'Format & Baca ATS', pSections:'Bagian & Kontak', pImpact:'Dampak & Angka', pSkills:'Skill Teknis',
+    openJob:'Buka / Lamar', noMatches:'Belum ada loker yang cocok untuk filter ini.', noGaps:'Cakupan skill sudah sangat kuat!',
     footSched:'Jadwal', footBot:'Bot @loker', quit:'Matikan Panel',
     topPull:'Update DB', activity:'Aktivitas',
     setupTitle:'Lengkapi dulu', qrWait:'Menyiapkan QR…', qrHelp:'Pindai via WhatsApp → Perangkat Tertaut',
@@ -986,7 +1147,7 @@ const I18N={
 };
 const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
 
-const VIEWS=['home','db','sched','ai','set'];
+const VIEWS=['dash','home','db','sched','ai','set'];
 const VIEW_TITLE=new Proxy({},{get:(_,k)=>t('v_'+k)});
 const MAIN_SOURCES=['company','himalayas','wwr','linkedin','jobstreet','remoteok','remotive','indeed','kalibrr','cake','ycombinator'];
 const INDO_SOURCES=['jobstreet','linkedin','indeed','kalibrr','cake','company'];
@@ -1087,6 +1248,7 @@ function applyLang(){
   // Invalidate cached render signatures so dynamic sections re-render in new language
   for(const k of Object.keys(sig))delete sig[k];
   if(S)render();
+  renderDashboard();
 }
 function setLang(code){
   LANG=code==='id'?'id':'en';
@@ -1232,6 +1394,7 @@ function switchView(v){
   $$('#nav button[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
   $('#pageTitle').textContent=VIEW_TITLE[v]||'Panel Loker';
   closeDrawers();
+  if(v==='dash')loadAnalytics();
   if(v==='db')loadDb();
 }
 
@@ -2156,6 +2319,255 @@ async function tick(delay){
   jobTimer=setTimeout(()=>tick(),isBusy()?1400:4500);
 }
 
+// ---------------- UNIFIED DASHBOARD & RESUME ATS ----------------
+let pdfjsPromise=null;
+function loadPdfJs(){
+  if(pdfjsPromise)return pdfjsPromise;
+  pdfjsPromise=new Promise((resolve,reject)=>{
+    if(window.pdfjsLib)return resolve(window.pdfjsLib);
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=()=>{
+      if(window.pdfjsLib){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      }else reject(new Error('pdf.js failed to load'));
+    };
+    sc.onerror=()=>reject(new Error('Cannot load pdf.js (check internet or paste text)'));
+    document.head.appendChild(sc);
+  });
+  return pdfjsPromise;
+}
+
+async function parsePdfFile(file){
+  const lib=await loadPdfJs();
+  const buf=await file.arrayBuffer();
+  const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+  let full='';
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const tc=await page.getTextContent();
+    let lastY=null, line='';
+    for(const it of tc.items){
+      const y=Math.round((it.transform||[])[5]||0);
+      if(lastY!==null&&Math.abs(y-lastY)>4){full+=line.trim()+'\n';line='';}
+      line+=(it.str||'')+' ';
+      lastY=y;
+    }
+    if(line.trim())full+=line.trim()+'\n';
+    full+='\n';
+  }
+  return {text:full.trim(), pages:pdf.numPages};
+}
+
+async function handleResumeFile(file){
+  if(!file)return;
+  const name=file.name||'resume';
+  const ext=name.toLowerCase().split('.').pop();
+  toast((LANG==='id'?'Membaca ':'Parsing ')+name+'…','');
+  try{
+    let text='', pages=1;
+    if(ext==='pdf'){
+      const out=await parsePdfFile(file);
+      text=out.text; pages=out.pages;
+    }else if(ext==='docx'){
+      const buf=await file.arrayBuffer();
+      let bin=''; const bytes=new Uint8Array(buf);
+      for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+      const r=await post('/api/resume/parse_docx',{data:btoa(bin)});
+      if(r.error)throw new Error(r.error);
+      text=r.text||'';
+    }else{
+      text=await file.text();
+    }
+    await runResumeAnalyze(text,name,pages);
+  }catch(e){
+    toast(e.message||'Failed to read file','bad');
+  }
+}
+
+async function runResumeAnalyze(text,filename='Pasted Resume',pages=1,jd=''){
+  RES_TEXT=String(text||'').trim();
+  RES_META={filename,pages};
+  if(!RES_TEXT)return toast(LANG==='id'?'Teks CV kosong':'Resume text is empty','warn');
+  try{
+    const r=await post('/api/resume/analyze',{text:RES_TEXT,filename,pages,jd});
+    if(r.error)return toast(r.error,'bad');
+    RES=r;
+    try{localStorage.setItem('qo_resume',JSON.stringify({text:RES_TEXT.slice(0,25000),filename,pages}));}catch{}
+    $('#resPasteBox').classList.add('hidden');
+    $('#resAiOut').classList.add('hidden');
+    if(r.jdMatch){
+      $('#resJdOut').innerHTML=`<b>${r.jdMatch.matchPct}% match</b> · ${r.jdMatch.matched.length} matched, ${r.jdMatch.missing.length} missing`;
+    }
+    renderDashboard();
+    toast(`ATS Score: ${r.atsScore}/100 · ${r.personalStats.matchedCount} matched jobs`,'ok');
+  }catch(e){
+    toast(e.message,'bad');
+  }
+}
+
+async function loadAnalytics(){
+  try{
+    AN=await api('/api/analytics');
+    renderDashboard();
+  }catch{}
+}
+
+function renderDashboard(){
+  // Sync localized headings/buttons inside Dashboard
+  const drop=$('#resDrop');
+  if(drop){
+    drop.classList.toggle('active',!!RES);
+    $('#resDropTitle').textContent=RES?`${RES.filename} · ATS ${RES.atsScore}/100`:t('dropTitle');
+    $('#resDropSub').textContent=RES
+      ? t('dropActiveSub').replace('{w}',RES.wordCount).replace('{p}',RES.pages)
+      : t('dropSub');
+    $('#resPickBtn span').textContent=t('uploadBtn');
+    $('#resPasteToggle span').textContent=t('pasteBtn');
+    $('#resClearBtn span').textContent=t('resetBtn');
+    $('#resClearBtn').classList.toggle('hidden',!RES);
+    $('#resPasteGo span').textContent=t('analyzeBtn');
+    $('#atsScoreHead').innerHTML=`${ICON('shield')}${esc(t('atsHead'))}`;
+    $('#resAiBtn span').textContent=t('aiRevBtn');
+    $('#resSkillsHead').innerHTML=`${ICON('spark')}${esc(t('skillsHead'))}`;
+    $('#resYourLbl').textContent=t('yourSkillsLbl');
+    $('#resGapLbl').textContent=t('gapSkillsLbl');
+    $('#resRawSummary').innerHTML=`${ICON('eye')}${esc(t('rawSummary'))}`;
+    $('#resJobsHead').innerHTML=`${ICON('bolt')}${esc(t('jobsHead'))} <span class="badge good" id="resJobsCount">${RES?(RES.matchedJobs||[]).length:0}</span>`;
+    $('#anDayHead').innerHTML=`${ICON('chart')}${esc(t('anDayHead'))}`;
+    $('#anArrLbl').textContent=t('anArrLbl');
+    $('#anSrcHead').innerHTML=`${ICON('globe')}${esc(t('anSrcHead'))}`;
+    $('#anSkillHead').innerHTML=`${ICON('spark')}${esc(t('anSkillHead'))}`;
+    $('#anRoleHead').innerHTML=`${ICON('users')}${esc(t('anRoleHead'))}`;
+  }
+
+  // Sidebar ATS pill
+  const atsNav=$('#navAtsBadge');
+  if(atsNav){
+    atsNav.classList.toggle('hidden',!RES);
+    if(RES)atsNav.textContent=RES.atsScore;
+  }
+
+  // Dynamic KPI strip: personalized when RES exists, global market otherwise
+  const kpis=RES ? [
+    {l:t('kpiAts'), v:`${RES.atsScore}/100`, s:(RES.detectedRoles||[]).join(' · ')||'IT Profile'},
+    {l:t('kpiMatched'), v:RES.personalStats.matchedCount, s:`${RES.personalStats.highMatchCount} ≥ 60% · avg ${RES.personalStats.avgMatch}%`},
+    {l:t('kpiRemMatch'), v:RES.personalStats.remoteMatches, s:AN?`${AN.arrangements.remote} total remote`:''},
+    {l:t('kpiTopGap'), v:RES.personalStats.topMissingSkill||'—', s:RES.skillGaps&&RES.skillGaps[0]?`in ${RES.skillGaps[0].jobs} matched jobs`:t('noGaps')},
+  ] : AN ? [
+    {l:t('kpiTotal'), v:AN.total, s:`${AN.unshared} ${t('unshared').toLowerCase()}`},
+    {l:t('kpiNew24'), v:AN.new24h, s:`${AN.new72h} (≤ 3d)`},
+    {l:t('kpiRemote'), v:AN.arrangements.remote, s:`${AN.total?Math.round(AN.arrangements.remote*100/AN.total):0}% of DB`},
+    {l:t('kpiVerified'), v:`${AN.verifiedPct}%`, s:`${AN.verified} official ATS`},
+  ] : [];
+  if($('#dashKpis')){
+    $('#dashKpis').innerHTML=kpis.map(k=>`<div class="kpi"><span class="k-lbl">${esc(k.l)}</span><span class="k-val">${esc(k.v)}</span><span class="k-sub">${esc(k.s)}</span></div>`).join('');
+  }
+
+  // Personalized ATS + Matched Jobs panel
+  $('#resPanel').classList.toggle('hidden',!RES);
+  if(RES){
+    const sc=RES.atsScore, col=sc>=75?'#10b981':sc>=55?'#f59e0b':'#ef4444';
+    const circ=2*Math.PI*36, off=circ*(1-sc/100);
+    $('#atsRing').innerHTML=`<svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="36" fill="none" stroke="#f1f5f9" stroke-width="8"/>
+      <circle cx="44" cy="44" r="36" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+      <div class="ats-num" style="color:${col}">${sc}<small>/ 100</small></div>`;
+    const P=RES.pillars||{};
+    const pRows=[[t('pFormat'),P.format||0],[t('pSections'),P.sections||0],[t('pImpact'),P.impact||0],[t('pSkills'),P.skills||0]];
+    $('#atsPillars').innerHTML=pRows.map(([lbl,val])=>{
+      const cls=val>=18?'ok':val>=12?'warn':'bad';
+      return `<div class="bar-row"><span class="sub" style="color:#374151">${esc(lbl)}</span><div class="bar-track"><div class="bar-fill ${cls}" style="width:${Math.round(val*4)}%"></div></div><b style="text-align:right">${val}/25</b></div>`;
+    }).join('');
+    $('#atsChecks').innerHTML=(RES.checks||[]).map(c=>{
+      const txt=LANG==='id'?c.id_txt:c.en, tip=LANG==='id'?c.tip_id:c.tip_en;
+      return `<div class="check ${c.ok?'p':'f'}"><span class="ic">${ICON(c.ok?'check':'alert')}</span><span class="t">${esc(txt)}${(!c.ok&&tip)?`<small>${esc(tip)}</small>`:''}</span></div>`;
+    }).join('');
+    $('#resRoleChips').innerHTML=(RES.detectedRoles||[]).map(r=>`<span class="chip on">${esc(r)}</span>`).join('');
+    $('#resYourSkills').innerHTML=(RES.yourSkills||[]).map(s=>`<span class="chip on">${esc(s.skill)}${s.jobs?` <small style="opacity:.7">(${s.jobs})</small>`:''}</span>`).join('')||'<span class="sub">—</span>';
+    const maxGap=Math.max(1,...(RES.skillGaps||[]).map(g=>g.jobs));
+    $('#resSkillGaps').innerHTML=(RES.skillGaps||[]).length?(RES.skillGaps||[]).slice(0,6).map(g=>`<div class="bar-row"><span>${esc(g.skill)}</span><div class="bar-track"><div class="bar-fill warn" style="width:${Math.round(g.jobs*100/maxGap)}%"></div></div><b style="text-align:right">${g.jobs}</b></div>`).join(''):`<span class="sub">${esc(t('noGaps'))}</span>`;
+    $('#resRawPreview').textContent=RES.rawPreview||'';
+
+    const remOnly=$('#resRemoteOnly').checked;
+    const jobs=(RES.matchedJobs||[]).filter(j=>!remOnly||(j.arrangement||'').toLowerCase().includes('remote'));
+    $('#resJobsCount').textContent=jobs.length;
+    $('#resMatchedJobs').innerHTML=jobs.length?jobs.slice(0,12).map(j=>`<div class="match-card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div style="min-width:0;flex:1">
+          <div class="row" style="gap:6px;margin-bottom:3px">
+            <span class="match-pct ${j.matchPct>=70?'':'mid'}">${j.matchPct}% match</span>
+            <b>${esc(j.title)}</b>
+          </div>
+          <div class="meta"><i>${esc(j.company)}</i>${j.location?`<i>· ${esc(j.location)}</i>`:''}${j.arrangement?`<i>· ${esc(j.arrangement)}</i>`:''}${j.salary?`<i>· ${esc(j.salary)}</i>`:''}<i>· ${esc(j.age)}</i><span class="badge sc">${esc(j.sourceLabel||j.source)}</span>${j.verified?`<span class="badge good">${ICON('shield')}${esc(t('pos_career'))}</span>`:''}</div>
+        </div>
+        ${j.url?`<a class="btn xs pri" href="${esc(j.url)}" target="_blank" rel="noopener">${ICON('link')}${esc(t('openJob'))}</a>`:''}
+      </div>
+      ${(j.matchedSkills.length||j.missingSkills.length)?`<div class="row" style="gap:4px">
+        ${j.matchedSkills.map(s=>`<span class="badge good">✓ ${esc(s)}</span>`).join('')}
+        ${j.missingSkills.map(s=>`<span class="badge fl">+ ${esc(s)}</span>`).join('')}
+      </div>`:''}
+    </div>`).join(''):`<div class="sub">${esc(t('noMatches'))}</div>`;
+  }
+
+  // Market Analytics Charts
+  if(AN){
+    const maxD=Math.max(1,...(AN.byDay||[]).map(d=>d.count));
+    $('#anDayBars').innerHTML=(AN.byDay||[]).map(d=>`<div class="day-col"><span class="d-val">${d.count}</span><div class="d-bar" style="height:${Math.max(6,Math.round(d.count*78/maxD))}px"></div><span class="d-lbl">${esc(d.label)}</span></div>`).join('');
+    const aTot=Math.max(1,AN.arrangements.remote+AN.arrangements.hybrid+AN.arrangements.onsite);
+    const pR=Math.round(AN.arrangements.remote*100/aTot), pH=Math.round(AN.arrangements.hybrid*100/aTot), pO=Math.max(0,100-pR-pH);
+    $('#anArrBar').innerHTML=`<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;background:#f1f5f9;margin-bottom:6px">
+      <div style="width:${pR}%;background:#10b981" title="Remote"></div><div style="width:${pH}%;background:#f59e0b" title="Hybrid"></div><div style="width:${pO}%;background:#64748b" title="Onsite"></div>
+    </div><div class="row" style="gap:12px;font-size:11.5px">
+      <span><b style="color:#059669">●</b> Remote ${AN.arrangements.remote} (${pR}%)</span>
+      <span><b style="color:#d97706">●</b> Hybrid ${AN.arrangements.hybrid} (${pH}%)</span>
+      <span><b style="color:#475569">●</b> Onsite ${AN.arrangements.onsite} (${pO}%)</span>
+    </div>`;
+    const maxS=Math.max(1,...(AN.bySource||[]).map(x=>x.count));
+    $('#anSrcBars').innerHTML=(AN.bySource||[]).slice(0,8).map(x=>`<div class="bar-row"><span>${esc(srcLabel(x.id))}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.count*100/maxS)}%"></div></div><b style="text-align:right">${x.count}</b></div>`).join('');
+    const mySk=new Set((RES&&RES.yourSkills||[]).map(x=>x.skill));
+    const maxSk=Math.max(1,...(AN.topSkills||[]).map(x=>x.count));
+    $('#anSkillBars').innerHTML=(AN.topSkills||[]).slice(0,10).map(x=>`<div class="bar-row"><span>${mySk.has(x.skill)?'✓ ':''}${esc(x.skill)}</span><div class="bar-track"><div class="bar-fill ${mySk.has(x.skill)?'ok':''}" style="width:${Math.round(x.count*100/maxSk)}%"></div></div><b style="text-align:right">${x.count}</b></div>`).join('');
+    const maxR=Math.max(1,...(AN.byRole||[]).map(x=>x.count));
+    $('#anRoleBars').innerHTML=(AN.byRole||[]).map(x=>`<div class="bar-row"><span>${esc(x.role)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.count*100/maxR)}%"></div></div><b style="text-align:right">${x.count}</b></div>`).join('');
+  }
+}
+
+function initDashboardEvents(){
+  const drop=$('#resDrop'), fileIn=$('#resFile');
+  $('#resPickBtn').onclick=e=>{e.stopPropagation();fileIn.click();};
+  drop.onclick=e=>{if(!RES&&!e.target.closest('button'))fileIn.click();};
+  fileIn.onchange=e=>{if(e.target.files&&e.target.files[0])handleResumeFile(e.target.files[0]);fileIn.value='';};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');};
+  drop.ondragleave=()=>drop.classList.remove('drag');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer.files&&e.dataTransfer.files[0])handleResumeFile(e.dataTransfer.files[0]);};
+  $('#resPasteToggle').onclick=e=>{e.stopPropagation();$('#resPasteBox').classList.toggle('hidden');if(!$('#resPasteBox').classList.contains('hidden'))$('#resPasteIn').focus();};
+  $('#resPasteGo').onclick=()=>runResumeAnalyze($('#resPasteIn').value,'Pasted Resume',1,$('#resJdIn').value);
+  $('#resClearBtn').onclick=e=>{e.stopPropagation();RES=null;RES_TEXT='';localStorage.removeItem('qo_resume');renderDashboard();};
+  $('#resRemoteOnly').onchange=()=>renderDashboard();
+  $('#resJdGo').onclick=()=>{if(RES_TEXT)runResumeAnalyze(RES_TEXT,RES_META.filename,RES_META.pages,$('#resJdIn').value);};
+  $('#resAiBtn').onclick=async e=>{
+    if(!RES_TEXT||!RES)return;
+    const b=e.currentTarget; b.disabled=true;
+    const out=$('#resAiOut'); out.classList.remove('hidden'); out.textContent='Analyzing with Gemini AI…';
+    try{
+      const r=await post('/api/resume/ai',{text:RES_TEXT,atsScore:RES.atsScore,missingSkills:(RES.skillGaps||[]).map(g=>g.skill),lang:LANG});
+      if(r.error){out.innerHTML=`<span class="sub" style="color:#b91c1c">${esc(r.error)}</span>`;}
+      else{
+        out.innerHTML=`<div><b>Strengths:</b><ul>${(r.strengths||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div style="margin-top:6px"><b>Top Fixes:</b><ul>${(r.fixes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          ${r.summary?`<div style="margin-top:6px"><b>ATS Summary:</b><div class="wa" style="margin-top:4px">${esc(r.summary)}</div></div>`:''}`;
+      }
+    }catch(ex){out.textContent=ex.message;}
+    finally{b.disabled=false;}
+  };
+  // Auto-restore saved resume from localStorage if present
+  try{
+    const saved=JSON.parse(localStorage.getItem('qo_resume')||'null');
+    if(saved&&saved.text)runResumeAnalyze(saved.text,saved.filename||'Saved Resume',saved.pages||1);
+  }catch{}
+}
+
 // Restore preferred dock mode, size, and open state
 const savedOpen=localStorage.getItem('lokerDockOpen');
 setDockMode(dockMode);
@@ -2164,8 +2576,10 @@ else setDockOpen(true);
 initDockResizers();
 buildStaticForms();
 initEvents();
+initDashboardEvents();
 $('#langSw').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang);};
 applyLang();
+loadAnalytics();
 tick();
 </script>
 </body>

@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import loker  # db(), block(), hours() dipakai ulang supaya pratinjau = isi pesan asli
+import resume_ats
 
 CONF, DBP = os.path.join(HERE, "config.json"), os.path.join(HERE, "loker.db")
 QUEUE, WEB = os.path.join(HERE, "out", "queue.json"), os.path.join(HERE, "web")
@@ -1268,6 +1269,12 @@ class H(BaseHTTPRequestHandler):
                 return self._ok(open(os.path.join(WEB, "index.html"), "rb").read(), "text/html; charset=utf-8")
             if u.path == "/api/state":
                 return self._ok(status())
+            if u.path == "/api/analytics":
+                conn = loker.db()
+                try:
+                    return self._ok(resume_ats.market_analytics(conn, loker))
+                finally:
+                    conn.close()
             if u.path == "/api/listings":
                 min_s, _ = _to_int(q.get("min", ["0"])[0], 0, 200, 0)
                 lim, _ = _to_int(q.get("limit", ["100"])[0], 1, 300, 100)
@@ -1300,7 +1307,7 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if not local_host(self.headers):
             return self._ok({"error": "hanya boleh dibuka di mesin ini"}, status_code=403)
-        n = min(1_048_576, max(0, int(self.headers.get("Content-Length") or 0)))
+        n = min(5_242_880, max(0, int(self.headers.get("Content-Length") or 0)))
         try:
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception:
@@ -1369,6 +1376,31 @@ class H(BaseHTTPRequestHandler):
                     dry=bool(body.get("dry", True)),
                     keep_shared=bool(body.get("keep_shared", True)),
                 ))
+            if u.path == "/api/resume/parse_docx":
+                txt = resume_ats.extract_docx_text(body.get("data") or "")
+                return self._ok({"ok": True, "text": txt})
+            if u.path == "/api/resume/analyze":
+                conn = loker.db()
+                try:
+                    return self._ok(resume_ats.analyze_resume(
+                        conn, loker, body.get("text") or "",
+                        filename=str(body.get("filename") or ""),
+                        pages=int(body.get("pages") or 1),
+                        jd_text=str(body.get("jd") or ""),
+                    ))
+                finally:
+                    conn.close()
+            if u.path == "/api/resume/ai":
+                conn = loker.db()
+                try:
+                    return self._ok(resume_ats.ai_resume_review(
+                        conn, loker, body.get("text") or "",
+                        int(body.get("atsScore") or 0),
+                        list(body.get("missingSkills") or []),
+                        lang=str(body.get("lang") or "en"),
+                    ))
+                finally:
+                    conn.close()
             if u.path == "/api/quit":
                 listen_stop()
                 threading.Thread(target=lambda: (print("panel ditutup dari UI", flush=True),

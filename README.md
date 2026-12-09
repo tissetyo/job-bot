@@ -25,6 +25,7 @@ flowchart LR
 
 ## Key Features
 
+- **Unified Resume-Driven Dashboard & ATS Scorer:** Upload a resume (`.pdf`, `.docx`, `.txt`) or paste text to get an instant **0–100 ATS Compatibility Score** (4-pillar deterministic rubric: Format/Parseability, Contact/Sections, Impact/Metrics, Tech Skills), **ATS Raw Parse Preview**, **Skill Gap Analysis**, optional **Gemini AI Deep Review**, and a live personalized dashboard showing **Top Matched Jobs** from `loker.db` alongside 7-day market analytics.
 - **Multi-Source Job Aggregation (17+ Sources):** Pulls IT jobs from official ATS boards (`Greenhouse`, `Ashby`, `Lever`), Indonesian & SEA portals (`JobStreet`, `LinkedIn`, `Indeed`, `Kalibrr`, `Cake`, `JobStreet SG/MY`, `LinkedIn Asia`, `Kalibrr SEA`), and global remote boards (`Himalayas`, `WeWorkRemotely`, `Jobicy`, `RemoteOK`, `Remotive`, `Working Nomads`, `Hacker News`, `Python Jobs`, `Y Combinator`, `Arbeitnow`), plus browser-saved HTML import via `incoming/`.
 - **Official Career Page as Source of Truth:** Automatically verifies listings against official ATS JSON APIs (`boards-api.greenhouse.io`, `api.lever.co`, `api.ashbyhq.com`) and LinkedIn job detail pages — overwriting inaccurate aggregator locations/remote claims, removing closed (`404`) jobs, and running quietly in the background while idle.
 - **Strict Quality & Eligibility Scoring:** Filters out scams, agencies/outsourcing penalties, non-IT noise, non-English/ID foreign titles, and region-locked remote listings unless Indonesia/APAC/Worldwide or Visa Sponsorship/Relocation is explicitly supported.
