@@ -1,0 +1,2010 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Loker</title>
+<style>
+:root{
+  --bg:#f7f8fa;
+  --sidebar:#fbfbfc;
+  --card:#ffffff;
+  --line:#e5e7eb;
+  --line-soft:#f0f1f4;
+  --ink:#111827;
+  --muted:#6b7280;
+  --subtle:#9ca3af;
+  --pri:#111827;
+  --pri-h:#1f2937;
+  --accent:#2563eb;
+  --accent-bg:#eff6ff;
+  --ok:#059669;
+  --ok-bg:#ecfdf5;
+  --ok-bd:#a7f3d0;
+  --warn:#d97706;
+  --warn-bg:#fffbeb;
+  --warn-bd:#fde68a;
+  --bad:#dc2626;
+  --bad-bg:#fef2f2;
+  --bad-bd:#fecaca;
+  --term-bg:#0d1117;
+  --term-ink:#e6edf3;
+  --term-muted:#7d8590;
+  --rad:10px;
+  --rad-sm:7px;
+  --sh:0 1px 2px rgba(16,24,40,.04);
+  --left-w:228px;
+  --right-w:332px;
+  --top-h:52px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+button,input,select{font:inherit;color:inherit}
+svg{width:15px;height:15px;flex:none;display:inline-block;vertical-align:middle}
+
+/* 3-COLUMN APP SHELL */
+.app{display:flex;height:100vh;width:100vw;overflow:hidden}
+
+/* COLUMN 1: LEFT SIDEBAR */
+.side-l{
+  width:var(--left-w);flex:none;
+  background:var(--sidebar);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  z-index:20;
+}
+.brand{
+  height:var(--top-h);padding:0 14px;
+  display:flex;align-items:center;gap:9px;
+  border-bottom:1px solid var(--line-soft);
+}
+.logo{
+  width:28px;height:28px;border-radius:7px;
+  background:var(--pri);color:#fff;
+  display:grid;place-items:center;flex:none;
+}
+.logo svg{width:15px;height:15px}
+.brand-t{min-width:0}
+.brand-t b{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.brand-t span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:99px;background:#d1d5db;display:inline-block;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--bad)}
+
+.nav{padding:10px 8px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+.nav-sec{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--subtle);padding:10px 10px 4px}
+.nav button{
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:8px 10px;border:0;border-radius:var(--rad-sm);
+  background:transparent;color:#374151;
+  font-size:13px;font-weight:500;text-align:left;cursor:pointer;
+  transition:background .12s,color .12s;
+}
+.nav button:hover{background:#eef0f4;color:var(--ink)}
+.nav button.sel{background:#e8ecf2;color:var(--ink);font-weight:600}
+.nav button svg{color:#6b7280;width:16px;height:16px}
+.nav button.sel svg{color:var(--ink)}
+.nav-pill{
+  margin-left:auto;font-size:11px;font-weight:600;
+  padding:1px 6px;border-radius:99px;
+  background:#e5e7eb;color:#374151;
+}
+.nav button.sel .nav-pill{background:var(--pri);color:#fff}
+
+.side-foot{
+  border-top:1px solid var(--line-soft);
+  padding:10px 12px;display:flex;flex-direction:column;gap:8px;
+  background:#f8f9fb;
+}
+.foot-sw{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#374151;cursor:pointer}
+.foot-sw span{display:flex;align-items:center;gap:7px;font-weight:500}
+.foot-sw svg{color:var(--muted);width:14px;height:14px}
+
+/* COLUMN 2: CENTRAL WORKSPACE */
+.main-col{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.topbar{
+  height:var(--top-h);flex:none;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  padding:0 18px;display:flex;align-items:center;gap:10px;
+}
+.menu-btn{display:none}
+.page-title{font-size:14.5px;font-weight:700;letter-spacing:-.015em;margin:0;white-space:nowrap}
+.spacer{flex:1}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:99px;
+  font-size:11.5px;font-weight:600;
+  border:1px solid var(--line);background:#fff;color:#4b5563;
+  white-space:nowrap;
+}
+.chip svg{width:12px;height:12px}
+.chip.on{background:var(--ok-bg);color:#065f46;border-color:var(--ok-bd)}
+.chip.off{background:var(--bad-bg);color:#991b1b;border-color:var(--bad-bd)}
+.chip.warn{background:var(--warn-bg);color:#92400e;border-color:var(--warn-bd)}
+
+.work{flex:1;overflow-y:auto;padding:16px 20px 32px}
+.work-in{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+/* STAGE: WORKSPACE + DOCKABLE MULTI-PANE TERMINAL (RIGHT OR BOTTOM FULL-WIDTH) */
+.stage{flex:1;min-width:0;min-height:0;display:flex;flex-direction:row;overflow:hidden}
+.stage.dock-bottom{flex-direction:column}
+
+.dock-resizer{
+  flex:none;background:transparent;position:relative;z-index:22;
+  transition:background .12s;
+}
+.dock-resizer:hover,.dock-resizer.dragging{background:#3b82f6}
+.stage:not(.dock-bottom) > .dock-resizer{width:5px;cursor:col-resize;margin-left:-2px;margin-right:-3px}
+.stage.dock-bottom > .dock-resizer{height:5px;cursor:row-resize;margin-top:-2px;margin-bottom:-3px}
+.stage.dock-closed > .dock-resizer{display:none}
+
+.side-r{
+  width:var(--dock-w,356px);flex:none;
+  background:#f8f9fb;
+  border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+  overflow:hidden;z-index:20;
+}
+.stage.dock-bottom > .side-r{
+  width:100%!important;
+  height:var(--dock-h,250px);
+  border-left:0;
+  border-top:1px solid var(--line);
+}
+.stage.dock-closed > .side-r{display:none}
+
+.r-head{
+  height:40px;flex:none;padding:0 10px;
+  background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:5px;
+}
+.r-head b{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.dock-modes{display:flex;gap:2px;background:#f3f4f6;padding:2px;border-radius:7px}
+.dock-modes button{
+  border:0;background:transparent;color:var(--muted);
+  width:25px;height:24px;padding:0;border-radius:5px;
+  display:grid;place-items:center;cursor:pointer;
+}
+.dock-modes button:hover{color:var(--ink)}
+.dock-modes button.sel{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+.dock-modes button svg{width:13.5px;height:13.5px}
+
+/* MULTI-PANE STACK / 2-ROW SPLIT / BOTTOM 3-COL */
+.panes{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.pane-pair{flex:2 1 64%;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.side-r.mode-split .pane-pair{flex-direction:row}
+.stage.dock-bottom .panes{flex-direction:row}
+.stage.dock-bottom .pane-pair{flex-direction:row}
+
+.pane{
+  display:flex;flex-direction:column;
+  min-height:30px;min-width:110px;overflow:hidden;
+  background:#fff;
+}
+.pane.folded{flex:0 0 30px!important;min-height:30px}
+.stage.dock-bottom .pane.folded{flex:0 0 34px!important;min-width:34px}
+.pane.folded .pane-b,.pane.folded .pane-term{display:none}
+.pane-h{
+  height:30px;flex:none;padding:0 8px;
+  background:#f3f4f6;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:5px;
+  font-size:11.5px;font-weight:600;color:#374151;user-select:none;
+}
+.pane-h svg{width:13px;height:13px;color:var(--muted)}
+.pane-b{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:7px;background:#fbfbfc}
+.pane-term{
+  flex:1;min-height:0;margin:0;border-radius:0;
+  background:var(--term-bg);color:var(--term-ink);
+  padding:8px 10px;
+  font:11px/1.48 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word;overflow-y:auto;
+}
+.term{
+  background:var(--term-bg);color:var(--term-ink);
+  border-radius:7px;padding:8px 10px;
+  font:11px/1.48 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap;word-break:break-word;
+  overflow-y:auto;margin:0;
+}
+.term-mini{max-height:150px;margin-top:6px}
+
+.pane-split{
+  flex:none;background:var(--line);position:relative;z-index:5;
+  transition:background .12s;
+}
+.pane-split:hover,.pane-split.dragging{background:#3b82f6}
+.panes > .pane-split{height:4px;cursor:row-resize}
+.pane-pair > .pane-split{height:4px;cursor:row-resize}
+.side-r.mode-split .pane-pair > .pane-split{width:4px;height:auto;cursor:col-resize}
+.stage.dock-bottom .panes > .pane-split{width:4px;height:auto;cursor:col-resize}
+.stage.dock-bottom .pane-pair > .pane-split{width:4px;height:auto;cursor:col-resize}
+body.resizing,body.resizing *{user-select:none!important}
+
+/* CARDS & LAYOUT */
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--rad);padding:14px 16px;box-shadow:var(--sh);
+}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.card-h h2{margin:0;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:-.01em}
+.card-h h2 svg{color:#4b5563;width:16px;height:16px}
+.sub{font-size:12px;color:var(--muted)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.divider{height:1px;background:var(--line-soft);margin:12px 0}
+.hidden{display:none!important}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:7px 12px;border-radius:var(--rad-sm);
+  border:1px solid var(--line);background:#fff;color:#1f2937;
+  font-size:12.5px;font-weight:600;cursor:pointer;text-decoration:none;
+  transition:background .12s,border-color .12s,transform .04s;white-space:nowrap;
+}
+.btn:hover:not(:disabled){background:#f3f4f6;border-color:#d1d5db}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.pri:hover:not(:disabled){background:var(--pri-h)}
+.btn.ok{background:var(--ok-bg);color:#065f46;border-color:var(--ok-bd)}
+.btn.ok:hover:not(:disabled){background:#d1fae5}
+.btn.warn{background:var(--warn-bg);color:#92400e;border-color:var(--warn-bd)}
+.btn.warn:hover:not(:disabled){background:#fef3c7}
+.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.bad:hover:not(:disabled){background:#b91c1c}
+.btn.soft{background:#f3f4f6;border-color:#e5e7eb}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover:not(:disabled){background:#f3f4f6;color:var(--ink)}
+.btn.sm{padding:5px 9px;font-size:12px}
+.btn.sm svg{width:13.5px;height:13.5px}
+.btn.xs{padding:3px 7px;font-size:11.5px;border-radius:6px}
+.btn.xs svg{width:12px;height:12px}
+.btn.ico{padding:6px;width:30px;height:30px}
+
+/* INPUTS & SWITCHES */
+.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:#4b5563;min-width:96px;flex:1}
+input[type=text],input[type=number],input[type=password],input[type=time],select{
+  padding:7px 10px;border:1px solid var(--line);border-radius:var(--rad-sm);
+  background:#fff;color:var(--ink);font-weight:400;outline:none;font-size:13px;
+}
+input:focus,select:focus{border-color:#6b7280;box-shadow:0 0 0 3px rgba(17,24,39,.07)}
+
+.sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:12.5px;font-weight:500}
+.sw input{position:absolute;opacity:0;width:0;height:0}
+.track{width:34px;height:19px;border-radius:99px;background:#d1d5db;position:relative;transition:background .16s;flex:none}
+.track:after{content:"";position:absolute;top:2.5px;left:2.5px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:transform .16s}
+.sw input:checked+.track{background:var(--ok)}
+.sw input:checked+.track:after{transform:translateX(15px)}
+
+/* CHECKLIST PILLS */
+.chk-grid{display:flex;flex-wrap:wrap;gap:6px}
+.chk{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px;border:1px solid var(--line);border-radius:var(--rad-sm);
+  background:#fff;font-size:12px;font-weight:500;cursor:pointer;user-select:none;
+  transition:border-color .12s,background .12s;
+}
+.chk:hover{border-color:#9ca3af}
+.chk input{margin:0;accent-color:var(--pri);width:13.5px;height:13.5px;cursor:pointer}
+.chk:has(input:checked){background:#f0f4ff;border-color:#93c5fd;color:#1e3a8a}
+
+/* QUEUE ITEMS */
+.q-list{display:flex;flex-direction:column;gap:10px}
+.item{
+  border:1px solid var(--line);border-radius:var(--rad);
+  padding:12px 14px;background:#fff;transition:border-color .12s;
+}
+.item:hover{border-color:#d1d5db}
+.item.done-item{opacity:.58;background:#fafafa}
+.item h3{margin:0 0 4px;font-size:13.5px;font-weight:700;line-height:1.3}
+.meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--muted)}
+.meta i{font-style:normal;display:inline-flex;align-items:center;gap:3px}
+.meta i svg{width:12px;height:12px}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:1.5px 7px;border-radius:99px;font-size:11px;font-weight:600}
+.badge svg{width:11px;height:11px}
+.badge.sc{background:#f3f4f6;color:#374151}
+.badge.hi{background:var(--ok-bg);color:#065f46}
+.badge.good{background:var(--ok-bg);color:#065f46;border:1px solid var(--ok-bd)}
+.badge.fl{background:var(--warn-bg);color:#92400e}
+.badge.bad{background:var(--bad-bg);color:#991b1b}
+.badge.done{background:#e5e7eb;color:#4b5563}
+.wa{
+  margin:9px 0 0;padding:9px 11px;border-radius:8px;
+  background:#f8fafc;border:1px solid var(--line-soft);
+  white-space:pre-wrap;word-break:break-word;
+  font:12.5px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1f2937;
+}
+
+/* LIST ROWS (SETUP / GROUPS / SENDERS) */
+.checks{display:flex;flex-direction:column;gap:4px}
+.check{
+  display:flex;align-items:center;gap:9px;padding:7px 8px;
+  border-radius:var(--rad-sm);border:1px solid var(--line-soft);background:#fcfcfd;
+}
+.check .ic{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;flex:none}
+.check.p .ic{background:var(--ok-bg);color:var(--ok)}
+.check.f .ic{background:var(--warn-bg);color:var(--warn)}
+.check .t{flex:1;min-width:0;font-size:12.5px;font-weight:600}
+.check .t small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+
+/* TABLE */
+.tbl-wrap{overflow:auto;max-height:calc(100vh - 280px);border:1px solid var(--line-soft);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:#f9fafb;z-index:1}
+tr:hover td{background:#fafbfc}
+
+/* ACTIVITY JOB CARDS (RIGHT SIDEBAR) */
+.job{
+  border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;
+}
+.job.running{border-color:var(--warn-bd);background:#fffdf7}
+.job-h{display:flex;align-items:center;gap:6px;font-size:12px}
+.job-h b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* COLLAPSIBLE */
+details.dbg{border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px;background:#fafafa}
+details.dbg summary{cursor:pointer;font-size:12px;font-weight:600;color:#4b5563;list-style:none;display:flex;align-items:center;gap:6px}
+details.dbg summary::-webkit-details-marker{display:none}
+details.dbg[open] summary{margin-bottom:8px}
+details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menlo,monospace;color:#374151}
+
+.qr{width:200px;height:200px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;display:block;margin:8px auto}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:5px 10px;font-size:12.5px;margin:0}
+.kv dt{color:var(--muted);font-weight:500}
+.kv dd{margin:0;font-weight:600}
+.empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.empty svg{width:22px;height:22px;color:#d1d5db}
+
+/* TOAST & SPIN */
+.toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:60;pointer-events:none}
+.toast{padding:8px 14px;border-radius:8px;background:var(--pri);color:#fff;font-size:12.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;align-items:center;gap:7px}
+.toast.ok{background:#065f46}.toast.bad{background:#991b1b}.toast.warn{background:#92400e}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite}
+
+/* OVERLAY FOR MOBILE DRAWERS */
+.backdrop{display:none;position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:19}
+.backdrop.show{display:block}
+
+/* RESPONSIVE */
+@media(max-width:980px){
+  .stage:not(.dock-bottom) > .side-r{position:fixed;top:0;right:0;bottom:0;max-width:92vw;box-shadow:-8px 0 28px rgba(0,0,0,.14)}
+  .stage:not(.dock-bottom) > .dock-resizer{display:none}
+}
+@media(max-width:820px){
+  .menu-btn{display:inline-flex}
+  .side-l{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);transition:transform .18s ease;box-shadow:8px 0 28px rgba(0,0,0,.12)}
+  .side-l.open{transform:translateX(0)}
+  .g2{grid-template-columns:1fr}
+  .work{padding:12px 12px 28px}
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none"><defs>
+<symbol id="i-lay-stack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/></symbol>
+<symbol id="i-lay-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h18M12 11v10"/></symbol>
+<symbol id="i-lay-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 14h18M9 14v7M15 14v7"/></symbol>
+<symbol id="i-chev-d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 14a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7.5l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.6 1.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.6 1.6 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.6 1.6 0 0 0-1.6 1Z"/></symbol>
+<symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m8 10 2.5 2L8 14"/><path d="M13 15h3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a4 4 0 0 0 6 .5l2-2a4 4 0 0 0-5.7-5.7L11 7"/><path d="M14 11a4 4 0 0 0-6-.5l-2 2A4 4 0 0 0 11.7 18l1.3-1.3"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.5 2"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1a4 4 0 0 0-3-3.8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.5 7a8 8 0 1 0 11 0"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 8.5v5"/><path d="M12 17h.01"/><path d="M10.3 3.6 2.4 17.4A2 2 0 0 0 4.1 20.4h15.8a2 2 0 0 0 1.7-3l-7.9-13.8a2 2 0 0 0-3.4 0Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3.2"/><path d="M4 6v6c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V6"/><path d="M4 12v6c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2v-6"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5.5 5.5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><path d="M12 20h.01"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-panel-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/></symbol>
+</defs></svg>
+
+<div class="backdrop" id="backdrop"></div>
+
+<div class="app">
+  <!-- COLUMN 1: LEFT SIDEBAR -->
+  <aside class="side-l" id="sideL">
+    <div class="brand">
+      <div class="logo"><svg><use href="#i-bolt"/></svg></div>
+      <div class="brand-t">
+        <b>Panel Loker</b>
+        <span><i class="dot" id="waDot"></i><span id="waStatusTxt">Memuat…</span></span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <div class="nav-sec">Utama</div>
+      <button data-v="home" class="sel"><svg><use href="#i-send"/></svg><span>Kirim Loker</span><span class="nav-pill" id="navQBadge">0</span></button>
+      <button data-v="db"><svg><use href="#i-db"/></svg><span>Semua Loker</span><span class="nav-pill" id="navDbBadge">0</span></button>
+      <div class="nav-sec">Otomasi</div>
+      <button data-v="sched"><svg><use href="#i-clock"/></svg><span>Jadwal &amp; Grup</span><i class="dot" id="navSchedDot" style="margin-left:auto"></i></button>
+      <button data-v="ai"><svg><use href="#i-spark"/></svg><span>Bot Grup</span><i class="dot" id="navLisDot" style="margin-left:auto"></i></button>
+      <div class="nav-sec">Sistem</div>
+      <button data-v="set"><svg><use href="#i-cog"/></svg><span>Pengaturan</span></button>
+    </nav>
+
+    <div class="side-foot">
+      <label class="foot-sw">
+        <span><svg><use href="#i-clock"/></svg>Jadwal</span>
+        <span class="sw"><input type="checkbox" id="schedSw"><span class="track"></span></span>
+      </label>
+      <label class="foot-sw">
+        <span><svg><use href="#i-spark"/></svg>Bot @loker</span>
+        <span class="sw"><input type="checkbox" id="lisSw"><span class="track"></span></span>
+      </label>
+      <button class="btn sm ghost" id="quitBtn" style="justify-content:flex-start;margin-top:2px;color:#b91c1c">
+        <svg><use href="#i-power"/></svg>Matikan Panel
+      </button>
+    </div>
+  </aside>
+
+  <!-- STAGE: WORKSPACE + DOCKABLE TERMINAL -->
+  <div class="stage" id="stage">
+  <div class="main-col">
+    <header class="topbar">
+      <button class="btn ico menu-btn" id="menuBtn" title="Menu"><svg><use href="#i-menu"/></svg></button>
+      <h1 class="page-title" id="pageTitle">Kirim Loker</h1>
+      <div class="chips" id="chips"></div>
+      <div class="spacer"></div>
+      <button class="btn sm soft" id="topPullBtn" title="Tarik loker terbaru dari internet ke database"><svg><use href="#i-down"/></svg>Update DB</button>
+      <button class="btn sm" id="toggleRight" title="Buka/Tutup panel aktivitas">
+        <svg id="rBtnIcon"><use href="#i-panel-r"/></svg>
+        <span id="rBtnTxt">Aktivitas</span>
+      </button>
+    </header>
+
+    <main class="work">
+      <div class="work-in">
+
+        <!-- VIEW 1: KIRIM LOKER -->
+        <section id="v-home" class="col">
+          <!-- Setup card (auto-hidden when ready) -->
+          <div class="card hidden" id="setupCard">
+            <div class="card-h">
+              <h2><svg><use href="#i-alert"/></svg>Lengkapi dulu</h2>
+            </div>
+            <div class="checks" id="setup"></div>
+            <div id="qrBox" class="hidden" style="margin-top:10px;text-align:center">
+              <img class="qr hidden" id="qrImg" alt="QR WhatsApp">
+              <div class="sub" id="qrWait" style="padding:18px 0"><svg class="spin"><use href="#i-refresh"/></svg> Menyiapkan QR…</div>
+              <div class="sub">Pindai via WhatsApp → Perangkat Tertaut</div>
+            </div>
+          </div>
+
+          <!-- 1. FILTER ANTREAN DARI DATABASE -->
+          <div class="card">
+            <div class="card-h">
+              <h2><svg><use href="#i-list"/></svg>Filter Antrean <span class="badge sc">dari DB</span></h2>
+              <span class="sub" id="nextRun"></span>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <label class="f" style="flex:2 1 180px">Kata kunci<input id="homeQuery" type="text" placeholder="Kosong = semua posisi, atau mis. developer, ui ux, data"></label>
+              <label class="f" style="flex:0 1 82px">Jumlah<input id="homeLimit" type="number" min="1" max="50" value="3"></label>
+              <label class="f" style="flex:0 1 116px">Umur maks
+                <select id="homeAge">
+                  <option value="3">≤ 3 jam</option>
+                  <option value="6">≤ 6 jam</option>
+                  <option value="12">≤ 12 jam</option>
+                  <option value="24">≤ 24 jam</option>
+                  <option value="72">≤ 3 hari</option>
+                  <option value="168">≤ 7 hari</option>
+                  <option value="336">≤ 14 hari</option>
+                </select>
+              </label>
+              <label class="sw" style="align-self:flex-end;padding-bottom:7px"><input type="checkbox" id="homeRemoteSw"><span class="track"></span>Remote</label>
+            </div>
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <span class="sub" style="display:flex;align-items:center;gap:5px"><svg><use href="#i-globe"/></svg><b>Portal</b></span>
+              <span class="row" style="gap:5px">
+                <button class="btn xs" id="srcAllBtn">Semua</button>
+                <button class="btn xs soft" id="srcIndoBtn" title="Pilih sumber Indonesia & Karir Perusahaan">Indo</button>
+                <button class="btn xs" id="srcMainBtn">Utama</button>
+              </span>
+            </div>
+            <div class="col" id="homeSources" style="gap:8px;margin-bottom:12px"></div>
+            <div class="row" id="homeActions">
+              <button class="btn pri" data-job="queue" title="Susun antrean cepat dari database"><svg><use href="#i-list"/></svg>Susun Antrean</button>
+              <button class="btn" data-job="verify" title="Cek silang ke karir resmi PT"><svg><use href="#i-shield"/></svg>Cek Karir Resmi</button>
+            </div>
+          </div>
+
+          <!-- 2. ANTREAN SIAP KIRIM -->
+          <div class="card">
+            <div class="card-h">
+              <h2><svg><use href="#i-send"/></svg>Antrean Kirim <span class="badge sc" id="qCount">0</span></h2>
+              <div class="row" id="qActions">
+                <button class="btn ok sm" data-job="dry" title="Pratinjau tanpa mengirim"><svg><use href="#i-eye"/></svg>Pratinjau</button>
+                <button class="btn sm" data-job="markAll" title="Tandai semua sudah dishare"><svg><use href="#i-check"/></svg>Tandai Semua</button>
+                <button class="btn warn sm" data-job="live"><svg><use href="#i-send"/></svg>Kirim Semua</button>
+              </div>
+            </div>
+
+            <div class="row" style="justify-content:space-between;margin-bottom:6px">
+              <span class="sub" style="display:flex;align-items:center;gap:5px"><svg><use href="#i-users"/></svg><b>Grup tujuan</b></span>
+              <button class="btn xs" id="homeDetectGroups"><svg><use href="#i-refresh"/></svg>Deteksi</button>
+            </div>
+            <div class="chk-grid" id="homeGroups" style="margin-bottom:12px"></div>
+
+            <div class="q-list" id="qList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: SEMUA LOKER -->
+        <section id="v-db" class="col hidden">
+          <div class="card">
+            <div class="card-h">
+              <h2><svg><use href="#i-down"/></svg>Tarik dari Internet <span class="badge sc">ke DB</span></h2>
+              <span class="sub" id="dbPullInfo"></span>
+            </div>
+            <div class="row">
+              <input id="pullQ" type="text" placeholder="Kata kunci khusus LinkedIn/JobStreet/Indeed (opsional, mis. flutter, ui ux)" style="flex:2 1 240px">
+              <button class="btn pri" id="dbPullBtn"><svg><use href="#i-down"/></svg>Tarik Loker Baru</button>
+            </div>
+            <div class="sub" style="margin-top:8px">File HTML simpanan browser di <code>incoming/</code> (<code>glints.html</code>, <code>glassdoor.html</code>, <code>wellfound.html</code>, <code>nodeflair.html</code>, <code>techinasia.html</code>) ikut terbaca otomatis saat klik Tarik Loker Baru.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-h">
+              <h2><svg><use href="#i-db"/></svg>Database Loker <span class="badge sc" id="dCount">0</span></h2>
+              <div class="row" style="gap:5px">
+                <select id="pruneH" style="padding:4px 7px;font-size:12px" title="Pilih batas umur loker yang mau dihapus">
+                  <option value="3">&gt; 3 jam</option>
+                  <option value="6">&gt; 6 jam</option>
+                  <option value="12">&gt; 12 jam</option>
+                  <option value="24">&gt; 24 jam</option>
+                  <option value="72">&gt; 3 hari</option>
+                  <option value="168">&gt; 7 hari</option>
+                </select>
+                <button class="btn xs warn" id="pruneBtn" title="Hapus loker belum dishare yang lebih tua dari batas umur di samping"><svg><use href="#i-trash"/></svg>Hapus lama</button>
+              </div>
+            </div>
+            <div class="row" style="margin-bottom:10px">
+              <input id="dq" type="text" placeholder="Cari di database (posisi, PT, kota)…" style="flex:2 1 170px">
+              <select id="dAge" style="flex:0 1 112px" title="Filter waktu upload">
+                <option value="0">Semua umur</option>
+                <option value="3">≤ 3 jam</option>
+                <option value="6">≤ 6 jam</option>
+                <option value="12">≤ 12 jam</option>
+                <option value="24">≤ 24 jam</option>
+                <option value="72">≤ 3 hari</option>
+                <option value="168">≤ 7 hari</option>
+              </select>
+              <select id="dSort" style="flex:0 1 138px" title="Urutan tampil">
+                <option value="newest">Terbaru upload</option>
+                <option value="fetched">Baru ditarik</option>
+                <option value="score">Skor tertinggi</option>
+              </select>
+              <select id="dnew" style="flex:0 1 125px"><option value="1">Belum dishare</option><option value="0">Semua</option></select>
+              <label class="sw"><input type="checkbox" id="dRemote"><span class="track"></span>Remote</label>
+              <button class="btn pri" id="dgo"><svg><use href="#i-search"/></svg>Filter</button>
+            </div>
+            <div class="chk-grid" id="dbSources" style="margin-bottom:12px"></div>
+            <div class="tbl-wrap" id="dList"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: JADWAL & GRUP -->
+        <section id="v-sched" class="col hidden">
+          <div class="grid g2">
+            <div class="col">
+              <div class="card">
+                <div class="card-h">
+                  <h2><svg><use href="#i-down"/></svg>Jadwal Update DB <span class="badge sc">Internet → DB</span></h2>
+                  <button class="btn xs ghost" id="clearPullTimes" title="Kosongkan semua jam">Hapus semua</button>
+                </div>
+                <div class="sub" style="margin-bottom:10px">Tarik loker baru dari internet ke database secara otomatis. Tidak mengubah antrean kirim &amp; tidak menjeda bot grup.</div>
+                <div class="row" id="pullTimes" style="margin-bottom:10px;max-height:110px;overflow:auto"></div>
+                <div class="row" style="margin-bottom:10px;gap:5px" id="pullPresets">
+                  <button class="btn xs" data-ppreset="m30">Tiap 30m (08–21)</button>
+                  <button class="btn xs" data-ppreset="m45">Tiap 45m (08–21)</button>
+                  <button class="btn xs soft" data-ppreset="h1">Tiap 1j (08–21)</button>
+                  <button class="btn xs" data-ppreset="h3">Tiap 3j</button>
+                  <button class="btn xs" data-ppreset="p3">3x Sehari</button>
+                </div>
+                <div class="row" style="margin-bottom:10px;gap:6px;font-size:12px;color:var(--mut)">
+                  <span>Tiap</span>
+                  <input id="pullEvery" type="number" min="10" max="720" value="60" style="width:62px">
+                  <span>mnt · dari</span>
+                  <input id="pullStart" type="time" value="08:00" step="60">
+                  <span>s/d</span>
+                  <input id="pullEnd" type="time" value="21:00" step="60">
+                  <button class="btn xs pri" id="genPullTimes">Buat</button>
+                </div>
+                <div class="row" style="margin-bottom:12px">
+                  <input id="newPullTime" type="time" value="08:00" step="60">
+                  <button class="btn sm" id="addPullTime"><svg><use href="#i-plus"/></svg>Tambah 1 jam</button>
+                </div>
+                <div class="col" style="gap:8px">
+                  <label class="sw"><input type="checkbox" id="pullSchedSw"><span class="track"></span><b>Update DB otomatis aktif</b></label>
+                  <div class="sub" id="pullWarn"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-h">
+                  <h2><svg><use href="#i-clock"/></svg>Jadwal Kirim Antrean <span class="badge sc">Antrean → WA</span></h2>
+                  <button class="btn xs ghost" id="clearSchedTimes" title="Kosongkan semua jam">Hapus semua</button>
+                </div>
+                <div class="sub" style="margin-bottom:10px">Kirim otomatis dari antrean yang sudah disusun di halaman Kirim Loker (tidak menarik internet lagi).</div>
+                <div class="row" id="times" style="margin-bottom:10px;max-height:110px;overflow:auto"></div>
+                <div class="row" style="margin-bottom:10px;gap:5px" id="schedPresets">
+                  <button class="btn xs" data-preset="m30">Tiap 30m (08–21)</button>
+                  <button class="btn xs" data-preset="m45">Tiap 45m (08–21)</button>
+                  <button class="btn xs soft" data-preset="h1day">Tiap 1j (08–21)</button>
+                  <button class="btn xs" data-preset="h1all">Tiap 1j (24j)</button>
+                  <button class="btn xs" data-preset="h3day">Tiap 3j</button>
+                  <button class="btn xs" data-preset="p3">3x Sehari</button>
+                </div>
+                <div class="row" style="margin-bottom:10px;gap:6px;font-size:12px;color:var(--mut)">
+                  <span>Tiap</span>
+                  <input id="schedEvery" type="number" min="10" max="720" value="45" style="width:62px">
+                  <span>mnt · dari</span>
+                  <input id="schedStart" type="time" value="08:00" step="60">
+                  <span>s/d</span>
+                  <input id="schedEnd" type="time" value="21:00" step="60">
+                  <button class="btn xs pri" id="genSchedTimes">Buat</button>
+                </div>
+                <div class="row" style="margin-bottom:14px">
+                  <input id="newTime" type="time" value="09:00" step="60">
+                  <button class="btn sm" id="addTime"><svg><use href="#i-plus"/></svg>Tambah 1 jam</button>
+                  <span class="spacer"></span>
+                  <label class="row" style="gap:6px;font-size:12px;color:var(--mut)">Loker/jadwal <input id="schedMaxPerRun" type="number" min="1" max="20" value="3" style="width:64px"></label>
+                </div>
+                <div class="col" style="gap:8px">
+                  <label class="sw"><input type="checkbox" id="schedSw2"><span class="track"></span><b>Jadwal kirim aktif</b></label>
+                  <div class="sub" id="liveWarn"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2><svg><use href="#i-users"/></svg>Grup WhatsApp</h2>
+                <div class="row" style="gap:5px">
+                  <button class="btn xs pri" id="detect"><svg><use href="#i-refresh"/></svg>Deteksi</button>
+                  <button class="btn xs" id="rePairBtn"><svg><use href="#i-phone"/></svg>QR WA</button>
+                </div>
+              </div>
+              <div class="row" id="jids" style="margin-bottom:10px"></div>
+              <div id="found" class="checks" style="max-height:210px;overflow:auto"></div>
+              <div class="row" style="margin-top:10px">
+                <input id="newJid" type="text" placeholder="JID manual (...@g.us)" style="flex:1 1 160px">
+                <button class="btn sm" id="addJid"><svg><use href="#i-plus"/></svg>Tambah</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: BOT GRUP & AI -->
+        <section id="v-ai" class="col hidden">
+          <div class="grid g2">
+            <div class="card">
+              <div class="card-h">
+                <h2><svg><use href="#i-users"/></svg>Bot @loker</h2>
+                <span class="chip" id="lisChip">mati</span>
+              </div>
+              <div class="row" style="margin-bottom:10px">
+                <button class="btn pri sm" id="lisOn"><svg><use href="#i-bolt"/></svg>Aktifkan</button>
+                <button class="btn sm" id="lisOff"><svg><use href="#i-power"/></svg>Matikan</button>
+                <label class="sw" style="margin-left:auto"><input type="checkbox" id="lisAutoSw"><span class="track"></span>Auto</label>
+              </div>
+              <div class="row" style="justify-content:space-between;padding:8px 10px;border:1px solid var(--line-soft);border-radius:8px;background:#f9fafb;margin-bottom:10px">
+                <label class="sw"><input type="checkbox" id="lisAllSw"><span class="track"></span><b>Semua anggota boleh panggil</b></label>
+                <span class="badge good" id="lisModeNote">Mesin pencari · maks 5</span>
+              </div>
+              <div id="lisAllowWrap">
+                <div class="sub" style="margin-bottom:6px"><b>Pengirim diizinkan</b></div>
+                <div id="lisSenders" class="checks" style="max-height:175px;overflow:auto;margin-bottom:12px"></div>
+              </div>
+              <div class="divider"></div>
+              <div class="sub" style="margin-bottom:6px"><b>Tes perintah</b></div>
+              <div class="row" style="margin-bottom:8px">
+                <input id="askIn" type="text" value="@loker cari frontend remote" style="flex:1 1 180px">
+                <button class="btn pri sm" id="askGo"><svg><use href="#i-eye"/></svg>Tes</button>
+              </div>
+              <pre class="wa" id="askOut" style="margin:0">Hasil tes tampil di sini.</pre>
+              <div class="sub" id="askParse" style="margin-top:6px"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2><svg><use href="#i-spark"/></svg>Gemini AI</h2>
+                <label class="sw"><input type="checkbox" id="aiSw"><span class="track"></span>Aktif</label>
+              </div>
+              <div class="row" style="margin-bottom:10px">
+                <input id="aiKey" type="password" placeholder="API Key Gemini" style="flex:1 1 150px" autocomplete="off">
+                <button class="btn pri sm" id="aiKeyOn"><svg><use href="#i-key"/></svg>Simpan</button>
+                <button class="btn sm" id="aiKeyOff" title="Hapus key"><svg><use href="#i-trash"/></svg></button>
+              </div>
+              <label class="f" style="margin-bottom:6px">Gaya balasan<input id="aiStyle" type="text" placeholder="santai & ringkas"></label>
+              <div class="row" id="aiStylePreset" style="margin-bottom:10px;gap:5px"></div>
+              <div class="row" style="margin-bottom:8px">
+                <button class="btn sm soft" id="aiPrev"><svg><use href="#i-eye"/></svg>Contoh</button>
+                <span class="chips" id="aiChip"></span>
+              </div>
+              <div class="sub" id="aiOut"></div>
+
+              <div class="divider"></div>
+              <details class="dbg">
+                <summary><svg><use href="#i-cog"/></svg>Model &amp; kecepatan AI</summary>
+                <div class="col" style="gap:8px">
+                  <div class="row" id="aiFields"></div>
+                  <div class="row">
+                    <button class="btn xs" id="aiCheck"><svg><use href="#i-wifi"/></svg>Cek</button>
+                    <button class="btn xs" id="aiSync"><svg><use href="#i-refresh"/></svg>Sinkron</button>
+                    <button class="btn xs" id="aiPing"><svg><use href="#i-clock"/></svg>Ping</button>
+                  </div>
+                  <div id="aiPingList" style="max-height:150px;overflow:auto"></div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PENGATURAN -->
+        <section id="v-set" class="col hidden">
+          <div class="grid g2">
+            <div class="card">
+              <div class="card-h"><h2><svg><use href="#i-cog"/></svg>Filter &amp; Jeda Kirim</h2></div>
+              <div class="row" id="filters"></div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2><svg><use href="#i-spark"/></svg>Batas Bot @loker</h2></div>
+              <div class="row" id="lisFields"></div>
+            </div>
+          </div>
+
+          <div class="grid g2">
+            <div class="card">
+              <div class="card-h"><h2><svg><use href="#i-shield"/></svg>Karir Resmi PT (ATS)</h2></div>
+              <div class="row" id="boards" style="margin-bottom:8px;max-height:120px;overflow:auto"></div>
+              <div class="row">
+                <input id="newBoard" type="text" placeholder="greenhouse:slug / ashby:slug / lever:slug" style="flex:1 1 180px">
+                <button class="btn sm" id="addBoard"><svg><use href="#i-plus"/></svg>Tambah</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2><svg><use href="#i-trash"/></svg>Blokir Perusahaan</h2>
+                <button class="btn xs warn" id="rejudgeBtn"><svg><use href="#i-refresh"/></svg>Nilai Ulang DB</button>
+              </div>
+              <div class="row" id="blockedList" style="margin-bottom:8px;max-height:120px;overflow:auto"></div>
+              <div class="row">
+                <input id="newBlock" type="text" placeholder="Nama PT (mis. Outlier)" style="flex:1 1 160px">
+                <button class="btn sm" id="addBlock"><svg><use href="#i-plus"/></svg>Blokir</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2><svg><use href="#i-db"/></svg>Status Sistem</h2></div>
+            <dl class="kv" id="sys"></dl>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- DOCK RESIZER + MULTI-PANE ACTIVITY & TERMINAL -->
+  <div class="dock-resizer" id="dockResizer" title="Seret untuk ubah ukuran"></div>
+  <aside class="side-r" id="sideR">
+    <div class="r-head">
+      <b><svg id="rHeadIcon"><use href="#i-term"/></svg>Aktivitas</b>
+      <span class="badge sc" id="jobCount">0</span>
+      <div class="spacer"></div>
+      <div class="dock-modes" id="dockModes">
+        <button data-dock="stack" class="sel" title="Kanan: 3 susun vertikal"><svg><use href="#i-lay-stack"/></svg></button>
+        <button data-dock="split" title="Kanan: 2 baris (Progres atas, Bot | Kirim bawah)"><svg><use href="#i-lay-split"/></svg></button>
+        <button data-dock="bottom" title="Bawah: Terminal full-width (3 kolom)"><svg><use href="#i-lay-bottom"/></svg></button>
+      </div>
+      <button class="btn ico ghost" id="logRefBtn" title="Muat ulang semua"><svg><use href="#i-refresh"/></svg></button>
+      <button class="btn ico ghost" id="closeRight" title="Tutup panel"><svg><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="panes" id="panes">
+      <div class="pane" id="paneJobs" style="flex:1 1 36%">
+        <div class="pane-h">
+          <svg><use href="#i-bolt"/></svg><span>Progres</span>
+          <span class="badge sc" id="paneJobBadge">0</span>
+          <div class="spacer"></div>
+          <button class="btn xs ghost" data-fold="paneJobs" title="Lipat/Buka"><svg><use href="#i-chev-d"/></svg></button>
+        </div>
+        <div class="pane-b" id="jobs"></div>
+      </div>
+
+      <div class="pane-split" data-split="0" title="Seret untuk ubah ukuran"></div>
+
+      <div class="pane-pair" id="panePair" style="flex:2 1 64%">
+        <div class="pane" id="paneListen" style="flex:1 1 50%">
+          <div class="pane-h">
+            <svg><use href="#i-spark"/></svg><span>Bot @loker</span>
+            <div class="spacer"></div>
+            <button class="btn xs ghost" data-fold="paneListen" title="Lipat/Buka"><svg><use href="#i-chev-d"/></svg></button>
+          </div>
+          <pre class="pane-term" id="logListenText">Memuat log bot…</pre>
+        </div>
+
+        <div class="pane-split" data-split="1" title="Seret untuk ubah ukuran"></div>
+
+        <div class="pane" id="paneBot" style="flex:1 1 50%">
+          <div class="pane-h">
+            <svg><use href="#i-term"/></svg><span>Log Kirim</span>
+            <div class="spacer"></div>
+            <button class="btn xs ghost" data-fold="paneBot" title="Lipat/Buka"><svg><use href="#i-chev-d"/></svg></button>
+          </div>
+          <pre class="pane-term" id="logBotText">Memuat log kirim…</pre>
+        </div>
+      </div>
+    </div>
+  </aside>
+  </div><!-- /stage -->
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $=q=>document.querySelector(q);
+const $$=q=>[...document.querySelectorAll(q)];
+const ICON=(n,cls='')=>`<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mask=s=>String(s).replace(/\d{6,}(?=@)/g,m=>'\u2026'+m.slice(-3));
+
+let S=null, cur='home', dockMode=localStorage.getItem('lokerDockMode')||'stack', jobTimer=null, qrTick=0, dbLoaded=false, sendJidsInit=false;
+const sig={};
+const dirtyFields=new Set();
+const armTimers=new Map();
+const dbCheckedSources=new Set();
+const sendJids=new Set();
+const getSendJids=()=>[...sendJids];
+
+const VIEWS=['home','db','sched','ai','set'];
+const VIEW_TITLE={home:'Kirim Loker',db:'Semua Loker',sched:'Jadwal & Grup',ai:'Bot Grup',set:'Pengaturan'};
+const MAIN_SOURCES=['company','himalayas','wwr','linkedin','jobstreet','remoteok','remotive','indeed','kalibrr','cake','ycombinator'];
+const INDO_SOURCES=['jobstreet','linkedin','indeed','kalibrr','cake','company'];
+const SRC_GROUPS=[
+  {t:'Indonesia & Asia', ids:['jobstreet','linkedin','indeed','kalibrr','cake','jobstreet_sea','linkedin_sea','kalibrr_sea']},
+  {t:'Karir Resmi & Startup', ids:['company','ycombinator','hn']},
+  {t:'Remote Global', ids:['himalayas','wwr','jobicy','remoteok','remotive','workingnomads','pythonjobs','arbeitnow']},
+];
+const SRC_LABEL_MAP={
+  company:'Karir Perusahaan', himalayas:'Himalayas', wwr:'WeWorkRemotely',
+  linkedin:'LinkedIn', linkedin_sea:'LinkedIn Asia', jobstreet:'JobStreet', jobstreet_sea:'JobStreet SG/MY',
+  jobicy:'Jobicy', arbeitnow:'Arbeitnow', remoteok:'RemoteOK', remotive:'Remotive',
+  workingnomads:'Working Nomads', hn:'Hacker News', pythonjobs:'Python Jobs',
+  indeed:'Indeed', kalibrr:'Kalibrr', kalibrr_sea:'Kalibrr SEA', cake:'Cake', ycombinator:'Y Combinator',
+  wellfound:'Wellfound', glassdoor:'Glassdoor', nodeflair:'NodeFlair',
+  techinasia:'Tech in Asia', glints:'Glints', hiringcafe:'HiringCafe',
+};
+const srcLabel=id=>{
+  const hit=S&&Array.isArray(S.sources)&&S.sources.find(x=>x.id===id);
+  return (hit&&hit.label)||SRC_LABEL_MAP[id]||id;
+};
+const JOBNAME={
+  pull:'Ambil loker', pull_schedule:'Jadwal Update DB', verify:'Cek karir resmi', rejudge:'Nilai ulang DB',
+  queue:'Susun antrean', dry:'Pratinjau', live:'Kirim semua', one:'Kirim 1 loker',
+  run:'Cari & susun', schedule:'Jadwal kirim', pair:'Tautkan WA',
+  groups:'Deteksi grup', deps:'Pasang Baileys'
+};
+const HARD=['SKAM','TANPA-NAMA','KONTAK-WA','MENJELMA-MERK','TUA','KHUSUS-LUAR','BLOKIR-PERUSAHAAN'];
+const POS_LABEL={
+  'KARIR-PERUSAHAAN':'Karir Resmi',
+  'LOKIR-KE-SITUS-PERUSAHAAN':'Karir Resmi',
+  'TERVERIFIKASI-KARIR':'Karir Resmi',
+  'REMOTE-GLOBAL':'Remote Global',
+  'REMOTE-ID':'Remote ID',
+  'ID-LOKAL':'Loker Indonesia',
+  'VISA-SPONSOR':'Dukungan Visa/Relokasi',
+  'LUAR-VISA':'Perlu pindah (visa didukung)',
+  'RESMI-PEMERINTAH':'Resmi'
+};
+const NEG_LABEL={'VISA-TIDAK':'Iklan menolak sponsor visa'};
+const badge=f=>`<span class="badge ${HARD.includes(f)?'bad':'fl'}">${esc(NEG_LABEL[f]||f)}</span>`;
+const posBadges=arr=>[...new Set((arr||[]).map(f=>POS_LABEL[f]||f))].map(l=>`<span class="badge good">${ICON('shield')}${esc(l)}</span>`).join('');
+
+function toast(msg,kind=''){
+  const t=document.createElement('div');
+  t.className='toast '+kind;
+  t.innerHTML=ICON(kind==='ok'?'check':kind==='bad'?'alert':'bolt')+`<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .25s';setTimeout(()=>t.remove(),260);},3000);
+}
+
+async function api(u,opt){
+  const r=await fetch(u,opt);
+  const txt=await r.text();
+  let j=null;
+  try{j=JSON.parse(txt);}catch{throw new Error(`HTTP ${r.status}`);}
+  if(!r.ok)throw new Error(j?.error||`HTTP ${r.status}`);
+  return j;
+}
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+
+function closeDrawers(){
+  $('#sideL').classList.remove('open');
+  $('#backdrop').classList.remove('show');
+}
+function isDockOpen(){return !$('#stage').classList.contains('dock-closed');}
+
+function setDockOpen(open){
+  $('#stage').classList.toggle('dock-closed',!open);
+  localStorage.setItem('lokerDockOpen',open?'1':'0');
+  if(open){
+    if(dockMode!=='bottom'&&window.innerWidth<=980)$('#backdrop').classList.add('show');
+    loadAllLogs();
+  }else{
+    $('#backdrop').classList.remove('show');
+  }
+}
+
+function toggleRight(){setDockOpen(!isDockOpen());}
+
+function setDockMode(mode){
+  if(!['stack','split','bottom'].includes(mode))mode='stack';
+  dockMode=mode;
+  localStorage.setItem('lokerDockMode',mode);
+  const st=$('#stage'), sr=$('#sideR');
+  st.classList.toggle('dock-bottom',mode==='bottom');
+  sr.classList.toggle('mode-split',mode==='split');
+  $$('#dockModes button[data-dock]').forEach(b=>b.classList.toggle('sel',b.dataset.dock===mode));
+  if(mode==='split'&&!localStorage.getItem('lokerDockW')){
+    sr.style.setProperty('--dock-w','480px');
+  }else if(mode==='stack'){
+    sr.style.setProperty('--dock-w',(localStorage.getItem('lokerDockW')||'356')+'px');
+  }else if(mode==='bottom'){
+    sr.style.setProperty('--dock-h',(localStorage.getItem('lokerDockH')||'250')+'px');
+    $('#backdrop').classList.remove('show');
+  }
+  // Reset pane flex ratios nicely when switching orientation
+  $('#paneJobs').style.flex='1 1 36%';
+  $('#panePair').style.flex='2 1 64%';
+  $('#paneListen').style.flex='1 1 50%';
+  $('#paneBot').style.flex='1 1 50%';
+  if(!isDockOpen())setDockOpen(true);
+}
+
+function initDockResizers(){
+  // 1. Outer dock resizer (width on right, height on bottom)
+  const dr=$('#dockResizer'), st=$('#stage'), sr=$('#sideR');
+  dr.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    dr.setPointerCapture(e.pointerId);
+    dr.classList.add('dragging');
+    document.body.classList.add('resizing');
+    const isBot=st.classList.contains('dock-bottom');
+    const startPos=isBot?e.clientY:e.clientX;
+    const startSize=isBot?sr.getBoundingClientRect().height:sr.getBoundingClientRect().width;
+    const onMove=ev=>{
+      const delta=startPos-(isBot?ev.clientY:ev.clientX);
+      if(isBot){
+        const h=Math.max(140,Math.min(Math.round(window.innerHeight*0.7),Math.round(startSize+delta)));
+        sr.style.setProperty('--dock-h',h+'px');
+        localStorage.setItem('lokerDockH',String(h));
+      }else{
+        const w=Math.max(260,Math.min(Math.round(window.innerWidth*0.65),Math.round(startSize+delta)));
+        sr.style.setProperty('--dock-w',w+'px');
+        localStorage.setItem('lokerDockW',String(w));
+      }
+    };
+    const onUp=()=>{
+      dr.classList.remove('dragging');
+      document.body.classList.remove('resizing');
+      dr.removeEventListener('pointermove',onMove);
+      dr.removeEventListener('pointerup',onUp);
+      dr.removeEventListener('pointercancel',onUp);
+    };
+    dr.addEventListener('pointermove',onMove);
+    dr.addEventListener('pointerup',onUp);
+    dr.addEventListener('pointercancel',onUp);
+  });
+
+  // 2. Inner pane splitters (auto-detects row vs column orientation!)
+  $$('.pane-split').forEach(sp=>{
+    sp.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      sp.setPointerCapture(e.pointerId);
+      sp.classList.add('dragging');
+      document.body.classList.add('resizing');
+      const prev=sp.previousElementSibling, next=sp.nextElementSibling, par=sp.parentElement;
+      const isRow=getComputedStyle(par).flexDirection==='row';
+      const startPos=isRow?e.clientX:e.clientY;
+      const a0=isRow?prev.getBoundingClientRect().width:prev.getBoundingClientRect().height;
+      const b0=isRow?next.getBoundingClientRect().width:next.getBoundingClientRect().height;
+      const tot=Math.max(120,a0+b0);
+      const onMove=ev=>{
+        const d=(isRow?ev.clientX:ev.clientY)-startPos;
+        const a=Math.max(60,Math.min(tot-60,a0+d));
+        const b=tot-a;
+        prev.style.flex=`0 0 ${(a/tot*100).toFixed(2)}%`;
+        next.style.flex=`0 0 ${(b/tot*100).toFixed(2)}%`;
+      };
+      const onUp=()=>{
+        sp.classList.remove('dragging');
+        document.body.classList.remove('resizing');
+        sp.removeEventListener('pointermove',onMove);
+        sp.removeEventListener('pointerup',onUp);
+        sp.removeEventListener('pointercancel',onUp);
+      };
+      sp.addEventListener('pointermove',onMove);
+      sp.addEventListener('pointerup',onUp);
+      sp.addEventListener('pointercancel',onUp);
+    });
+  });
+}
+
+function switchView(v){
+  if(!VIEWS.includes(v))return;
+  cur=v;
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));
+  $$('#nav button[data-v]').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));
+  $('#pageTitle').textContent=VIEW_TITLE[v]||'Panel Loker';
+  closeDrawers();
+  if(v==='db')loadDb();
+}
+
+function setHtmlPreserve(el,html,key){
+  if(!el)return;
+  if(key&&sig[key]===html)return;
+  const top=el.scrollTop;
+  el.innerHTML=html;
+  el.scrollTop=top;
+  if(key)sig[key]=html;
+}
+
+function disarm(btn){
+  const rec=armTimers.get(btn);
+  if(!rec)return;
+  clearTimeout(rec.timer);
+  btn.innerHTML=rec.html;
+  btn.className=rec.cls;
+  armTimers.delete(btn);
+}
+function armBtn(btn,label,cls='btn sm bad'){
+  disarm(btn);
+  const rec={html:btn.innerHTML,cls:btn.className};
+  btn.className=cls;
+  btn.innerHTML=ICON('alert')+esc(label);
+  rec.timer=setTimeout(()=>disarm(btn),6000);
+  armTimers.set(btn,rec);
+}
+const isArmed=btn=>armTimers.has(btn);
+const anyQueueArm=()=>{for(const btn of armTimers.keys()){if($('#qList').contains(btn))return true;}return false;};
+const isBusy=()=>!!(S&&S.jobs&&S.jobs.some(j=>j.status==='jalan'||j.status==='antre'));
+
+async function runJob(name,btn,extra){
+  if(btn)btn.disabled=true;
+  try{
+    const r=await post('/api/job',{name,...(extra||{})});
+    if(r.error)toast(r.error,'bad');
+    else{
+      toast(JOBNAME[name]||name,'');
+      if(name==='pair'){switchView('home');$('#setupCard').classList.remove('hidden');}
+      $('#paneJobs').classList.remove('folded');
+      if(window.innerWidth>980)setDockOpen(true);
+      tick(400);
+    }
+  }catch(ex){toast(ex.message,'bad');}
+  finally{if(btn)setTimeout(()=>{if(!isBusy())btn.disabled=false;},700);}
+}
+
+async function save(patch,fieldKey,silent=false){
+  try{
+    const r=await post('/api/config',patch);
+    const b=(r&&r.buang)||[];
+    if(b.length)toast(b.join('; '),'warn');
+    else if(!silent)toast('Tersimpan','ok');
+    if(fieldKey)dirtyFields.delete(fieldKey);
+    await tick();
+    return true;
+  }catch(e){
+    toast(e.message,'bad');
+    if(fieldKey)dirtyFields.delete(fieldKey);
+    await tick();
+    return false;
+  }
+}
+
+function syncInputVal(el,val,fieldKey){
+  if(!el)return;
+  const str=val==null?'':String(val);
+  if(document.activeElement===el||dirtyFields.has(fieldKey))return;
+  if(el.value!==str)el.value=str;
+}
+
+function buildStaticForms(){
+  const filterDefs=[
+    ['minScore','Skor min.','number','40'],
+    ['maxAgeH','Umur maks (jam)','number','336'],
+    ['maxPerRun','Maks/kirim','number','3'],
+    ['maxForeignPerRun','Luar maks/kirim','number','2'],
+    ['delayMinSec','Jeda min (dtk)','number','45'],
+    ['delayMaxSec','Jeda maks (dtk)','number','90'],
+  ];
+  $('#filters').innerHTML=filterDefs.map(([k,l,t,ph])=>
+    `<label class="f">${l}<input data-k="${k}" type="${t}" placeholder="${ph}" min="0"></label>`
+  ).join('');
+
+  const lisDefs=[
+    ['names','Pemicu (koma)','text','loker, bot'],
+    ['maxPerHour','Batas/jam','number','8'],
+    ['perSenderPerHour','Batas/orang','number','2'],
+    ['replyDelaySec','Jeda balas (dtk)','number','4'],
+    ['groupCooldownSec','Jeda grup (dtk)','number','15'],
+    ['askCooldownH','Rotasi (jam)','number','4'],
+  ];
+  $('#lisFields').innerHTML=lisDefs.map(([k,l,t,ph])=>
+    `<label class="f" style="${k==='names'?'flex:2 1 150px':''}">${l}<input data-lk="${k}" type="${t}" placeholder="${ph}" ${t==='number'?'min="0"':''}></label>`
+  ).join('');
+}
+
+const isOnlyTestSelected=()=>{
+  const jids=getSendJids();
+  const tests=new Set(S?.config?.testJids||[]);
+  return jids.length>0 && jids.every(j=>tests.has(j));
+};
+
+function handleActionClick(b){
+  if(!b||b.disabled)return;
+  const name=b.dataset.job;
+  if(name==='markAll'){
+    const keys=(S?.queue||[]).filter(x=>!x.shared).map(x=>x.key);
+    if(!keys.length)return toast('Antrean kosong','warn');
+    if(!isArmed(b)){armBtn(b,`Tandai ${keys.length}?`,'btn sm warn');return;}
+    disarm(b);
+    post('/api/mark',{keys,shared:true}).then(()=>{toast(keys.length+' ditandai','ok');tick(400);}).catch(x=>toast(x.message,'bad'));
+    return;
+  }
+  if(name==='live'){
+    const jids=getSendJids();
+    if(!jids.length)return toast('Centang minimal 1 grup dulu','bad');
+    const pending=isOnlyTestSelected()?((S?.queue||[]).length):((S?.env?.queue_pending)??0);
+    if(!pending)return toast('Antrean kosong','warn');
+    const lbl=isOnlyTestSelected()?`Tes ke ${jids.length} grup?`:`Kirim ke ${jids.length} grup?`;
+    if(!isArmed(b)){armBtn(b,lbl,'btn sm bad');return;}
+    disarm(b);
+    runJob('live',b,{confirm:'kirim',jids});
+    return;
+  }
+  if(name==='dry'||name==='queue'||name==='run'){
+    const jids=getSendJids();
+    runJob(name,b,jids.length?{jids}:{});
+    return;
+  }
+  runJob(name,b);
+}
+
+async function setListen(on){
+  $('#lisSw').disabled=$('#lisOn').disabled=$('#lisOff').disabled=true;
+  try{
+    const r=await post('/api/listen',{action:on?'on':'off'});
+    if(r.error)toast(r.error,'bad');
+    else toast(on?'Bot @loker aktif':'Bot @loker mati',on?'ok':'warn');
+  }catch(e){toast(e.message,'bad');}
+  finally{$('#lisSw').disabled=false;await tick();}
+}
+
+async function askTest(){
+  const t=$('#askIn').value.trim();
+  if(!t)return toast('Isi perintah dulu','warn');
+  const b=$('#askGo');
+  b.disabled=true;b.innerHTML=ICON('refresh','spin')+'Tes…';
+  $('#askOut').textContent='Memproses…';$('#askParse').textContent='';
+  try{
+    const r=await post('/api/test',{text:t});
+    $('#askOut').textContent=r.reply||'(kosong)';
+    const p=r.parsed||{};
+    const roles=(p.roles||[]).join(', ')||(p.terms||[]).join(', ')||p.free||'umum';
+    $('#askParse').innerHTML=
+      `<b>${esc(r.brain||'aturan')}</b> · ${esc(roles)}${p.remote?' · Remote':''} · <b>${r.found??0} hasil</b>`+
+      (r.ai_note?' · '+esc(r.ai_note):'')+
+      (r.ai?`<details class="dbg" style="margin-top:6px"><summary>Detail JSON</summary><pre>${esc(JSON.stringify({ai:r.ai,rule:r.rule},null,2))}</pre></details>`:'');
+  }catch(e){$('#askOut').textContent='Gagal: '+e.message;}
+  finally{b.disabled=false;b.innerHTML=ICON('eye')+'Tes';}
+}
+
+async function loadDb(){
+  const list=$('#dList');
+  if(!dbLoaded)list.innerHTML='<div class="empty">Memuat…</div>';
+  $('#dgo').disabled=true;
+  try{
+    const q=encodeURIComponent($('#dq').value.trim());
+    const nw=encodeURIComponent($('#dnew').value);
+    const rem=$('#dRemote').checked?'1':'0';
+    const age=encodeURIComponent($('#dAge').value||'0');
+    const srt=encodeURIComponent($('#dSort').value||'newest');
+    const src=encodeURIComponent([...dbCheckedSources].join(','));
+    const r=await api(`/api/listings?q=${q}&min=0&new=${nw}&src=${src}&remote=${rem}&age=${age}&sort=${srt}`);
+    dbLoaded=true;
+    const allSrc=(r.sources||[]);
+    const dbSrcHtml=allSrc.map(s=>`<label class="chk"><input type="checkbox" data-db-src="${esc(s)}" ${dbCheckedSources.has(s)?'checked':''}>${esc(srcLabel(s))}</label>`).join('');
+    if(sig.dbSources!==dbSrcHtml){$('#dbSources').innerHTML=dbSrcHtml;sig.dbSources=dbSrcHtml;}
+    $('#dCount').textContent=`${r.rows.length} / ${r.total}`;
+    list.innerHTML=r.rows.length?`<table><thead><tr><th style="width:48px">Skor</th><th>Posisi</th><th style="width:95px">Umur</th><th style="width:120px">Sumber</th><th style="width:128px">Aksi</th></tr></thead><tbody>${
+      r.rows.map(x=>`<tr>
+        <td><span class="badge ${x.score>=60?'hi':x.score<30?'lo':'sc'}">${x.score}</span></td>
+        <td><b>${esc(x.title)}</b><div class="meta" style="margin-top:3px"><i>${esc(x.company)}</i>${x.location?`<i>· ${esc(x.location)}</i>`:''}${x.salary?`<i>· ${esc(x.salary)}</i>`:''}
+        ${x.shared?'<span class="badge done">terkirim</span>':''}${posBadges(x.pos)}${(x.flags||[]).map(badge).join('')}</div></td>
+        <td class="sub">${esc(x.age)}</td>
+        <td class="sub">${esc(srcLabel(x.source))}${x.arrangement?'<br>'+esc(x.arrangement):''}</td>
+        <td><div class="row" style="gap:4px">
+          ${x.direct_url?`<a class="btn xs ok" href="${esc(x.direct_url)}" target="_blank" rel="noopener" title="Karir resmi PT">${ICON('shield')}Karir</a>`:`<button class="btn xs" data-verify-key="${esc(x.key)}" title="Cek karir resmi PT">${ICON('search')}Cek</button>`}
+          ${x.url?`<a class="btn xs" href="${esc(x.url)}" target="_blank" rel="noopener" title="Buka portal">${ICON('link')}</a>`:''}
+          <button class="btn xs" data-copy="${esc(x.key)}" title="Salin teks">${ICON('copy')}</button>
+          <button class="btn xs ${x.shared?'':'soft'}" data-toggle-mark="${esc(x.key)}" data-shared="${x.shared?1:0}" title="${x.shared?'Batal share':'Tandai share'}">${ICON(x.shared?'x':'check')}</button>
+          <button class="btn xs" data-block-co="${esc(x.company)}" title="Blokir PT">${ICON('trash')}</button>
+        </div></td></tr>`).join('')}</tbody></table>`
+      :`<div class="empty">${ICON('db')}<span>Tidak ada loker cocok</span></div>`;
+  }catch(ex){
+    list.innerHTML=`<div class="empty">${esc(ex.message)}</div>`;
+    toast(ex.message,'bad');
+  }finally{$('#dgo').disabled=false;}
+}
+
+async function loadAllLogs(){
+  if(!isDockOpen())return;
+  const fill=async(src,id)=>{
+    try{
+      const r=await api('/api/log?src='+encodeURIComponent(src));
+      const el=$(id);if(!el)return;
+      const nearBot=(el.scrollHeight-el.scrollTop-el.clientHeight)<40;
+      const txt=(r.lines||[]).join('\n')||'Log masih kosong.';
+      if(el.textContent!==txt){
+        el.textContent=txt;
+        if(nearBot)el.scrollTop=el.scrollHeight;
+      }
+    }catch{}
+  };
+  await Promise.all([fill('listen','#logListenText'),fill('bot','#logBotText')]);
+}
+
+function initEvents(){
+  $('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)switchView(b.dataset.v);};
+  $('#menuBtn').onclick=()=>{$('#sideL').classList.toggle('open');$('#backdrop').classList.toggle('show');};
+  $('#backdrop').onclick=()=>{closeDrawers();if(dockMode!=='bottom'&&window.innerWidth<=980)setDockOpen(false);};
+  $('#toggleRight').onclick=toggleRight;
+  $('#topPullBtn').onclick=e=>runJob('pull',e.currentTarget);
+  $('#dbPullBtn').onclick=e=>{
+    const q=$('#pullQ').value.trim();
+    runJob('pull',e.currentTarget,q?{query:q}:{});
+  };
+  $('#pullQ').onkeydown=e=>{if(e.key==='Enter')$('#dbPullBtn').click();};
+  $('#closeRight').onclick=()=>setDockOpen(false);
+  $('#dockModes').onclick=e=>{const b=e.target.closest('button[data-dock]');if(b)setDockMode(b.dataset.dock);};
+  $('#panes').onclick=e=>{
+    const b=e.target.closest('button[data-fold]');
+    if(!b)return;
+    const p=$('#'+b.dataset.fold);
+    if(p)p.classList.toggle('folded');
+  };
+  $('#logRefBtn').onclick=()=>{tick();loadAllLogs();};
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeDrawers();if(dockMode!=='bottom'&&window.innerWidth<=980)setDockOpen(false);}
+  });
+
+  $('#homeActions').onclick=e=>handleActionClick(e.target.closest('[data-job]'));
+  $('#qActions').onclick=e=>handleActionClick(e.target.closest('[data-job]'));
+  $('#setup').onclick=e=>{const b=e.target.closest('[data-act]');if(b)runJob(b.dataset.act,b);};
+
+  // Home search & portal checklist
+  $('#homeQuery').addEventListener('input',()=>dirtyFields.add('f:query'));
+  $('#homeQuery').addEventListener('change',e=>save({query:e.target.value},'f:query',true));
+  $('#homeQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){save({query:e.target.value},'f:query',true).then(()=>runJob('queue'));}});
+  $('#homeLimit').addEventListener('input',()=>dirtyFields.add('f:limit'));
+  $('#homeLimit').addEventListener('change',e=>{
+    if(e.target.value.trim()===''){dirtyFields.delete('f:limit');tick();return;}
+    save({limit:Number(e.target.value)},'f:limit',true);
+  });
+  $('#homeAge').onchange=e=>save({maxAgeH:Number(e.target.value)},null,true);
+  $('#homeRemoteSw').onchange=e=>save({remoteOnly:e.target.checked},null,true);
+  $('#homeSources').onchange=e=>{
+    const cb=e.target.closest('input[data-src-cb]');
+    if(!cb||!S)return;
+    const checked=$$('#homeSources input[data-src-cb]:checked').map(x=>x.dataset.srcCb);
+    if(!checked.length){cb.checked=true;return toast('Minimal 1 portal','warn');}
+    save({enabledSources:checked},null,true);
+  };
+  $('#srcAllBtn').onclick=()=>{if(S)save({enabledSources:(S.sources||[]).map(x=>x.id)},null,true);};
+  $('#srcIndoBtn').onclick=()=>{
+    const avail=new Set((S&&S.sources||[]).map(x=>x.id));
+    const list=INDO_SOURCES.filter(id=>avail.has(id));
+    if(list.length)save({enabledSources:list},null,true);
+  };
+  $('#srcMainBtn').onclick=()=>save({enabledSources:MAIN_SOURCES},null,true);
+
+  $('#homeDetectGroups').onclick=e=>runJob('groups',e.currentTarget);
+  $('#homeGroups').onchange=e=>{
+    const cb=e.target.closest('input[data-send-jid]');
+    if(!cb)return;
+    if(cb.checked)sendJids.add(cb.dataset.sendJid);else sendJids.delete(cb.dataset.sendJid);
+    render();
+  };
+
+  // Queue items
+  $('#qList').onclick=async e=>{
+    const eq=e.target.closest('[data-empty-act]');
+    if(eq){
+      if(eq.dataset.emptyAct==='reset'){
+        await save({query:'',remoteOnly:false,maxAgeH:336},null,true);
+        runJob('queue',eq);
+        return;
+      }
+      runJob(eq.dataset.emptyAct,eq);return;
+    }
+    const it=e.target.closest('.item');
+    if(!it)return;
+    const key=it.dataset.key;
+    if(e.target.closest('[data-cop]')){
+      try{await navigator.clipboard.writeText(it.querySelector('pre').textContent);toast('Tersalin','ok');}
+      catch{toast('Gagal salin','warn');}
+      return;
+    }
+    if(e.target.closest('[data-mark]')){
+      try{await post('/api/mark',{keys:[key],shared:true,remove_queue:true});toast('Dihapus dari antrean','ok');tick(300);}
+      catch(ex){toast(ex.message,'bad');}
+      return;
+    }
+    const sb=e.target.closest('[data-send]');
+    if(sb&&!sb.disabled){
+      const jids=getSendJids();
+      if(!jids.length)return toast('Centang minimal 1 grup dulu','bad');
+      if(!isArmed(sb)){armBtn(sb,`Kirim (${jids.length})?`,'btn sm bad');return;}
+      disarm(sb);sb.disabled=true;
+      try{
+        const r=await post('/api/job',{name:'one',confirm:'kirim',key,jids});
+        if(r.error)toast(r.error,'bad');
+        else{
+          toast(`Mengirim ke ${jids.length} grup…`,'ok');
+          $('#paneJobs').classList.remove('folded');
+          if(window.innerWidth>980)setDockOpen(true);
+          tick(400);
+        }
+      }catch(ex){toast(ex.message,'bad');sb.disabled=false;}
+    }
+  };
+
+  // DB tab
+  $('#dgo').onclick=loadDb;
+  $('#dq').onkeydown=e=>{if(e.key==='Enter')loadDb();};
+  $('#dnew').onchange=loadDb;
+  $('#dRemote').onchange=loadDb;
+  $('#dAge').onchange=loadDb;
+  $('#dSort').onchange=loadDb;
+  $('#pruneH').onchange=()=>disarm($('#pruneBtn'));
+  $('#pruneBtn').onclick=async e=>{
+    const b=e.currentTarget;
+    const hrs=Number($('#pruneH').value||3);
+    if(!isArmed(b)){
+      b.disabled=true;
+      try{
+        const pr=await post('/api/prune',{hours:hrs,dry:true,keep_shared:true});
+        if(pr.error){toast(pr.error,'bad');return;}
+        if(!pr.count){toast(`Tidak ada loker > ${hrs} jam untuk dihapus`,'ok');return;}
+        armBtn(b,`Hapus ${pr.count} loker (> ${hrs}j)?`,'btn xs bad');
+      }catch(ex){toast(ex.message,'bad');}
+      finally{b.disabled=false;}
+      return;
+    }
+    disarm(b);b.disabled=true;
+    try{
+      const r=await post('/api/prune',{hours:hrs,dry:false,keep_shared:true});
+      if(r.error)toast(r.error,'bad');
+      else{toast(`${r.count} loker > ${hrs} jam dihapus (sisa ${r.remaining})`,'ok');await Promise.all([loadDb(),tick()]);}
+    }catch(ex){toast(ex.message,'bad');}
+    finally{b.disabled=false;}
+  };
+  $('#dbSources').onchange=e=>{
+    const cb=e.target.closest('input[data-db-src]');
+    if(!cb)return;
+    if(cb.checked)dbCheckedSources.add(cb.dataset.dbSrc);else dbCheckedSources.delete(cb.dataset.dbSrc);
+    loadDb();
+  };
+  $('#dList').onclick=async e=>{
+    const cb=e.target.closest('[data-copy]');
+    if(cb){
+      try{const r=await api('/api/block?key='+encodeURIComponent(cb.dataset.copy));await navigator.clipboard.writeText(r.text);toast('Tersalin','ok');}
+      catch(ex){toast(ex.message,'bad');}
+      return;
+    }
+    const mb=e.target.closest('[data-toggle-mark]');
+    if(mb){
+      const already=mb.dataset.shared==='1';mb.disabled=true;
+      try{
+        await post('/api/mark',{keys:[mb.dataset.toggleMark],shared:!already});
+        toast(already?'Batal share':'Ditandai share','ok');
+        await Promise.all([loadDb(),tick()]);
+      }catch(ex){toast(ex.message,'bad');mb.disabled=false;}
+      return;
+    }
+    const vb=e.target.closest('[data-verify-key]');
+    if(vb){
+      vb.disabled=true;vb.innerHTML=ICON('refresh','spin');
+      try{
+        const r=await post('/api/verify',{key:vb.dataset.verifyKey,force:true});
+        if(r.rejected)toast('Dibuang: '+r.rejected,'warn');
+        else if(r.direct_url)toast('Karir resmi ketemu!','ok');
+        else toast('Belum ketemu link spesifik','warn');
+        await Promise.all([loadDb(),tick()]);
+      }catch(ex){toast(ex.message,'bad');vb.disabled=false;vb.innerHTML=ICON('search')+'Cek';}
+      return;
+    }
+    const bb=e.target.closest('[data-block-co]');
+    if(bb&&S){
+      const co=bb.dataset.blockCo;
+      if(!co||!confirm(`Blokir "${co}"?`))return;
+      const list=new Set(S.config.blockedCompanies||[]);list.add(co);
+      await save({blockedCompanies:[...list]});
+      await runJob('rejudge');
+      setTimeout(loadDb,1200);
+    }
+  };
+
+  // Switches
+  const onSched=async e=>{
+    const on=e.target.checked;
+    const patch=on?{schedule:{enabled:true,live:true}}:{schedule:{enabled:false}};
+    const ok=await save(patch,null,true);
+    if(ok)toast(on?'Jadwal kirim aktif':'Jadwal kirim mati',on?'ok':'warn');
+  };
+  $('#schedSw').onchange=onSched;
+  $('#schedSw2').onchange=onSched;
+  $('#lisSw').onchange=e=>setListen(e.target.checked);
+  $('#lisOn').onclick=()=>setListen(true);
+  $('#lisOff').onclick=()=>setListen(false);
+  $('#lisAutoSw').onchange=e=>save({listen:{autostart:e.target.checked}});
+  $('#lisAllSw').onchange=async e=>{
+    const on=e.target.checked;
+    const ok=await save({listen:{allowAll:on}},null,true);
+    if(ok)toast(on?'Semua anggota grup boleh panggil @loker':'Hanya pengirim diizinkan','ok');
+  };
+
+  const genSlots=(everyMin,startStr,endStr)=>{
+    const toM=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec((s||'').trim());return m?parseInt(m[1],10)*60+parseInt(m[2],10):null;};
+    const step=Math.max(10,Math.min(720,parseInt(everyMin,10)||60));
+    const a=toM(startStr), b=toM(endStr);
+    if(a===null||b===null||b<a)return null;
+    const out=[];
+    for(let t=a;t<=b&&t<1440;t+=step){
+      out.push(String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'));
+    }
+    return out;
+  };
+
+  // Pull Schedule (Internet -> DB)
+  $('#pullSchedSw').onchange=async e=>{
+    const on=e.target.checked;
+    const ok=await save({pullSchedule:{enabled:on}},null,true);
+    if(ok)toast(on?'Jadwal Update DB aktif':'Jadwal Update DB mati',on?'ok':'warn');
+  };
+  $('#pullTimes').onclick=e=>{const b=e.target.closest('[data-pdel]');if(b&&S)save({pullSchedule:{times:((S.config.pullSchedule||{}).times||[]).filter(t=>t!==b.dataset.pdel)}});};
+  $('#clearPullTimes').onclick=()=>save({pullSchedule:{times:[]}});
+  $('#pullPresets').onclick=e=>{
+    const b=e.target.closest('[data-ppreset]');if(!b)return;
+    const map={
+      m30:genSlots(30,'08:00','21:00'), m45:genSlots(45,'08:00','21:00'),
+      h1:genSlots(60,'08:00','21:00'), h3:genSlots(180,'08:00','20:00'),
+      p3:['08:00','13:00','18:00'],
+    };
+    if(map[b.dataset.ppreset])save({pullSchedule:{times:map[b.dataset.ppreset]}});
+  };
+  $('#genPullTimes').onclick=()=>{
+    const slots=genSlots($('#pullEvery').value,$('#pullStart').value,$('#pullEnd').value);
+    if(!slots||!slots.length)return toast('Rentang jam tidak valid','bad');
+    save({pullSchedule:{times:slots}});
+  };
+  $('#addPullTime').onclick=()=>{
+    if(!S)return;
+    const v=$('#newPullTime').value.trim();
+    if(!/^\d{1,2}:\d{2}$/.test(v))return toast('Format HH:MM','bad');
+    const curT=(S.config.pullSchedule||{}).times||[];
+    if(curT.includes(v))return toast(v+' sudah ada','warn');
+    save({pullSchedule:{times:[...curT,v]}});
+  };
+
+  // Schedule & Groups
+  $('#times').onclick=e=>{const b=e.target.closest('[data-del]');if(b&&S)save({schedule:{times:(S.config.schedule.times||[]).filter(t=>t!==b.dataset.del)}});};
+  $('#clearSchedTimes').onclick=()=>save({schedule:{times:[]}});
+  $('#schedPresets').onclick=e=>{
+    const b=e.target.closest('[data-preset]');if(!b)return;
+    const map={
+      m30:genSlots(30,'08:00','21:00'), m45:genSlots(45,'08:00','21:00'),
+      h1day:genSlots(60,'08:00','21:00'), h1all:genSlots(60,'00:00','23:00'),
+      h3day:genSlots(180,'08:00','20:00'), p3:['09:00','13:00','17:00'],
+    };
+    if(map[b.dataset.preset])save({schedule:{times:map[b.dataset.preset]}});
+  };
+  $('#genSchedTimes').onclick=()=>{
+    const slots=genSlots($('#schedEvery').value,$('#schedStart').value,$('#schedEnd').value);
+    if(!slots||!slots.length)return toast('Rentang jam tidak valid','bad');
+    save({schedule:{times:slots}});
+  };
+  $('#addTime').onclick=()=>{
+    if(!S)return;
+    const v=$('#newTime').value.trim();
+    if(!/^\d{1,2}:\d{2}$/.test(v))return toast('Format HH:MM','bad');
+    const curT=S.config.schedule.times||[];
+    if(curT.includes(v))return toast(v+' sudah ada','warn');
+    save({schedule:{times:[...curT,v]}});
+  };
+  $('#schedMaxPerRun').onchange=e=>{
+    const n=Math.max(1,Math.min(20,parseInt(e.target.value,10)||3));
+    e.target.value=n;
+    save({maxPerRun:n});
+  };
+  $('#jids').onclick=e=>{
+    if(!S)return;
+    const b=e.target.closest('[data-rm]');
+    if(b)return save({allowedJids:(S.config.allowedJids||[]).filter(x=>x!==b.dataset.rm)});
+    const bt=e.target.closest('[data-rm-test]');
+    if(bt)return save({testJids:(S.config.testJids||[]).filter(x=>x!==bt.dataset.rmTest)});
+  };
+  $('#addJid').onclick=()=>{
+    if(!S)return;
+    const v=$('#newJid').value.trim();
+    if(!v)return toast('Isi JID dulu','warn');
+    save({allowedJids:[...(S.config.allowedJids||[]),v]});$('#newJid').value='';
+  };
+  $('#detect').onclick=e=>runJob('groups',e.currentTarget);
+  $('#rePairBtn').onclick=e=>runJob('pair',e.currentTarget);
+  $('#found').onclick=e=>{
+    if(!S)return;
+    const b=e.target.closest('[data-add]');
+    if(b){
+      const j=b.dataset.add;
+      const on=new Set(S.config.allowedJids||[]);
+      const ts=new Set(S.config.testJids||[]);
+      if(on.has(j))on.delete(j);else{on.add(j);ts.delete(j);}
+      return save({allowedJids:[...on],testJids:[...ts]});
+    }
+    const bt=e.target.closest('[data-test]');
+    if(bt){
+      const j=bt.dataset.test;
+      const on=new Set(S.config.allowedJids||[]);
+      const ts=new Set(S.config.testJids||[]);
+      if(ts.has(j))ts.delete(j);else{ts.add(j);on.delete(j);}
+      return save({allowedJids:[...on],testJids:[...ts]});
+    }
+  };
+
+  // Settings filters
+  $('#filters').addEventListener('input',e=>{const i=e.target.closest('input[data-k]');if(i)dirtyFields.add('f:'+i.dataset.k);});
+  $('#filters').addEventListener('change',e=>{
+    const i=e.target.closest('input[data-k]');if(!i)return;
+    if(i.value.trim()===''){dirtyFields.delete('f:'+i.dataset.k);tick();return;}
+    save({[i.dataset.k]:Number(i.value)},'f:'+i.dataset.k);
+  });
+
+  // ATS & Blocked
+  $('#boards').onclick=e=>{const b=e.target.closest('[data-rm-board]');if(b&&S)save({companyBoards:(S.config.companyBoards||[]).filter(x=>x!==b.dataset.rmBoard)});};
+  $('#addBoard').onclick=()=>{
+    if(!S)return;
+    const v=$('#newBoard').value.trim().toLowerCase();
+    if(!v)return toast('Format: greenhouse:slug','warn');
+    save({companyBoards:[...(S.config.companyBoards||[]),v]});$('#newBoard').value='';
+  };
+  $('#blockedList').onclick=e=>{const b=e.target.closest('[data-rm-blk]');if(b&&S)save({blockedCompanies:(S.config.blockedCompanies||[]).filter(x=>x!==b.dataset.rmBlk)});};
+  $('#addBlock').onclick=()=>{
+    if(!S)return;
+    const v=$('#newBlock').value.trim();
+    if(!v)return toast('Isi nama PT','warn');
+    save({blockedCompanies:[...(S.config.blockedCompanies||[]),v]});$('#newBlock').value='';
+  };
+  $('#rejudgeBtn').onclick=e=>runJob('rejudge',e.currentTarget);
+
+  // Bot & AI
+  $('#lisFields').addEventListener('input',e=>{const i=e.target.closest('input[data-lk]');if(i)dirtyFields.add('l:'+i.dataset.lk);});
+  $('#lisFields').addEventListener('change',e=>{
+    const i=e.target.closest('input[data-lk]');if(!i)return;
+    const k=i.dataset.lk;
+    if(k==='names')save({listen:{names:i.value}},'l:'+k);
+    else if(i.value.trim()===''){dirtyFields.delete('l:'+k);tick();}
+    else save({listen:{[k]:Number(i.value)}},'l:'+k);
+  });
+  $('#lisSenders').onclick=e=>{
+    const b=e.target.closest('[data-allow]');if(!b||!S)return;
+    const on=new Set((S.listen||{}).allowSenders||[]);
+    if(on.has(b.dataset.allow))on.delete(b.dataset.allow);else on.add(b.dataset.allow);
+    save({listen:{allowSenders:[...on]}});
+  };
+  $('#askGo').onclick=askTest;
+  $('#askIn').onkeydown=e=>{if(e.key==='Enter')askTest();};
+
+  $('#aiSw').onchange=e=>save({ai:{enabled:e.target.checked}});
+  $('#aiKeyOn').onclick=async()=>{
+    const v=$('#aiKey').value.trim();
+    if(!v)return toast('Tempel API key dulu','warn');
+    const r=await post('/api/ai',{action:'setkey',key:v});
+    toast(r.pesan||(r.ok?'Key disimpan':'Gagal'),r.ok?'ok':'bad');
+    if(r.ok)$('#aiKey').value='';
+    tick();
+  };
+  $('#aiKeyOff').onclick=async()=>{const r=await post('/api/ai',{action:'dropkey'});toast(r.pesan||'Key dihapus',r.ok?'ok':'bad');tick();};
+  $('#aiStyle').addEventListener('input',()=>dirtyFields.add('ai:style'));
+  $('#aiStyle').addEventListener('change',e=>save({ai:{style:e.target.value}},'ai:style'));
+  $('#aiStylePreset').onclick=e=>{const b=e.target.closest('[data-st]');if(b)save({ai:{style:b.dataset.st}},'ai:style');};
+  $('#aiFields').addEventListener('change',e=>{
+    const el=e.target.closest('[data-ak]');if(!el)return;
+    const k=el.dataset.ak;
+    if(k==='model')save({ai:{model:el.value}},'ai:model');
+    else if(el.value.trim()!=='')save({ai:{[k]:Number(el.value)}},'ai:'+k);
+  });
+  $('#aiPrev').onclick=async()=>{
+    const b=$('#aiPrev');b.disabled=true;b.innerHTML=ICON('refresh','spin')+'Memuat…';
+    try{
+      const r=await post('/api/ai',{action:'preview'});
+      $('#aiOut').innerHTML=(r.contoh||[]).length?'<b>Contoh:</b><br>'+(r.contoh||[]).map(x=>'• '+esc(x)).join('<br>'):(esc(r.catatan||'Gagal'));
+      tick();
+    }finally{b.disabled=false;b.innerHTML=ICON('eye')+'Contoh';}
+  };
+  $('#aiCheck').onclick=async()=>{
+    const b=$('#aiCheck');b.disabled=true;
+    try{const r=await post('/api/ai',{action:'check'});toast(r.pesan||(r.ok?'OK':'Gagal'),r.ok?'ok':'bad');tick();}
+    finally{b.disabled=false;}
+  };
+  $('#aiSync').onclick=async()=>{
+    const b=$('#aiSync');b.disabled=true;
+    try{const r=await post('/api/ai',{action:'sync'});toast(r.ok?(r.jumlah+' model'):(r.error||'Gagal'),r.ok?'ok':'bad');tick();}
+    finally{b.disabled=false;}
+  };
+  $('#aiPing').onclick=async()=>{
+    const b=$('#aiPing');b.disabled=true;
+    try{const r=await post('/api/ai',{action:'ping'});toast(r.error||'Ping selesai',r.error?'warn':'ok');tick();}
+    finally{b.disabled=false;}
+  };
+
+  $('#quitBtn').onclick=()=>{
+    const b=$('#quitBtn');
+    if(!isArmed(b)){armBtn(b,'Yakin matikan?','btn sm bad');return;}
+    disarm(b);
+    post('/api/quit',{}).then(()=>{
+      document.body.innerHTML='<div style="height:100vh;display:grid;place-items:center;font-family:sans-serif;text-align:center"><div><h2>Panel dimatikan</h2><p style="color:#6b7280">Buka lagi lewat buka-panel.command</p></div></div>';
+    }).catch(()=>{});
+  };
+}
+
+function render(){
+  if(!S)return;
+  const E=S.env||{}, cfg=S.config, LL=S.listen||{};
+  const busy=isBusy(), activeJob=(S.jobs||[]).find(j=>j.status==='jalan'||j.status==='antre');
+  const pairing=!!(activeJob&&activeJob.name==='pair');
+  const c=S.counts||{};
+
+  // Sidebar status & badges
+  $('#waDot').className='dot '+(E.paired?'ok':'bad');
+  $('#waStatusTxt').textContent=E.paired?'WhatsApp aktif':'Perlu tautkan WA';
+  $('#navQBadge').textContent=E.queue_pending??0;
+  $('#navDbBadge').textContent=c.u??0;
+  $('#navSchedDot').className='dot '+(cfg.schedule.enabled?(cfg.schedule.live?'ok':'warn'):'');
+  $('#navLisDot').className='dot '+(LL.running?'ok':'');
+
+  // Topbar status chips (compact, zero prose)
+  const chipsHtml=
+    `<span class="chip ${E.paired?'on':'off'}">${ICON('phone')}${E.paired?'WA':'Perlu QR'}</span>`+
+    `<span class="chip ${cfg.allowedJids.length?'on':'warn'}">${ICON('users')}${cfg.allowedJids.length} grup</span>`+
+    (activeJob?`<span class="chip warn">${ICON('refresh','spin')}${esc(JOBNAME[activeJob.name]||activeJob.name)}</span>`:'');
+  if(sig.chips!==chipsHtml){$('#chips').innerHTML=chipsHtml;sig.chips=chipsHtml;}
+
+  // Right toggle icon spins if busy
+  $('#rBtnIcon').innerHTML=activeJob?'<use href="#i-refresh"/>':'<use href="#i-panel-r"/>';
+  $('#rBtnIcon').classList.toggle('spin',!!activeJob);
+  $('#rHeadIcon').innerHTML=activeJob?'<use href="#i-refresh"/>':'<use href="#i-term"/>';
+  $('#rHeadIcon').classList.toggle('spin',!!activeJob);
+
+  // Sync switches
+  $('#schedSw').checked=!!cfg.schedule.enabled;
+  $('#schedSw2').checked=!!cfg.schedule.enabled;
+  $('#pullSchedSw').checked=!!(cfg.pullSchedule&&cfg.pullSchedule.enabled);
+  if(!$('#lisSw').disabled)$('#lisSw').checked=!!LL.running;
+
+  const activeNames=new Set((S.jobs||[]).filter(j=>j.status==='jalan'||j.status==='antre').map(j=>j.name));
+  $$('#homeActions button[data-job], #qActions button[data-job]').forEach(b=>{
+    if(b.dataset.job==='markAll')b.disabled=!(E.queue_pending>0);
+    else b.disabled=activeNames.has(b.dataset.job);
+  });
+  $('#topPullBtn').disabled=activeNames.has('pull')||activeNames.has('pull_schedule');
+  $('#dbPullBtn').disabled=activeNames.has('pull')||activeNames.has('pull_schedule');
+
+  const agoTxt=ts=>{
+    if(!ts)return 'belum pernah';
+    const m=Math.max(0,Math.round((Date.now()/1000-ts)/60));
+    if(m<2)return 'baru saja';
+    if(m<60)return m+' mnt lalu';
+    const h=Math.round(m/60);
+    return h<48?(h+' jam lalu'):(Math.round(h/24)+' hr lalu');
+  };
+  const pullAgo=agoTxt(c.last_pull);
+  $('#dbPullInfo').innerHTML=`Terakhir tarik: <b>${esc(pullAgo)}</b> · ${c.c||0} total`;
+
+  // Setup card (only when incomplete or pairing)
+  const setupOk=E.deps&&E.paired&&cfg.allowedJids.length>0;
+  $('#setupCard').classList.toggle('hidden',setupOk&&!pairing);
+  const setupRows=[
+    {ok:E.deps,t:'Baileys WA',d:E.deps?'Terpasang':'Belum terpasang',act:'deps',btn:'Pasang'},
+    {ok:E.paired,t:'WhatsApp',d:E.paired?'Tertaut':'Pindai QR',act:'pair',btn:'Tautkan QR'},
+    {ok:cfg.allowedJids.length>0,t:'Grup WA',d:cfg.allowedJids.length?`${cfg.allowedJids.length} grup`:'Belum dipilih',act:'groups',btn:'Deteksi'},
+  ];
+  const setupHtml=setupRows.map(r=>`<div class="check ${r.ok?'p':'f'}"><span class="ic">${ICON(r.ok?'check':'x')}</span>
+    <span class="t">${r.t}<small>${esc(r.d)}</small></span>${r.ok?'<span class="badge good">OK</span>'
+    :`<button class="btn xs pri" data-act="${r.act}" ${busy?'disabled':''}>${r.btn}</button>`}</div>`).join('');
+  if(sig.setup!==setupHtml){$('#setup').innerHTML=setupHtml;sig.setup=setupHtml;}
+  $('#qrBox').classList.toggle('hidden',!pairing);
+  if(pairing){
+    const ready=!!E.qr_ready;
+    $('#qrImg').classList.toggle('hidden',!ready);
+    $('#qrWait').classList.toggle('hidden',ready);
+    if(ready&&Date.now()-qrTick>4000){qrTick=Date.now();$('#qrImg').src='/qr.png?t='+qrTick;}
+  }
+
+  // Home search & portal checklist
+  syncInputVal($('#homeQuery'),cfg.query,'f:query');
+  syncInputVal($('#homeLimit'),cfg.limit,'f:limit');
+  const ageSel=$('#homeAge'), ageVal=String(cfg.maxAgeH||336);
+  if(![...ageSel.options].some(o=>o.value===ageVal)){
+    const opt=document.createElement('option');opt.value=ageVal;opt.textContent=`≤ ${ageVal} jam`;ageSel.appendChild(opt);
+  }
+  if(document.activeElement!==ageSel&&ageSel.value!==ageVal)ageSel.value=ageVal;
+  $('#homeRemoteSw').checked=!!cfg.remoteOnly;
+  const enSrc=new Set(cfg.enabledSources||[]);
+  const srcById=new Map((S.sources||[]).map(s=>[s.id,s]));
+  const usedSrc=new Set();
+  const mkChip=s=>`<label class="chk"><input type="checkbox" data-src-cb="${esc(s.id)}" ${enSrc.has(s.id)?'checked':''}>${esc(s.label)}</label>`;
+  const grpRows=SRC_GROUPS.map(g=>{
+    const items=g.ids.map(id=>srcById.get(id)).filter(Boolean);
+    items.forEach(s=>usedSrc.add(s.id));
+    if(!items.length)return '';
+    return `<div><div class="sub" style="font-size:11px;margin-bottom:4px;font-weight:600">${esc(g.t)}</div><div class="chk-grid">${items.map(mkChip).join('')}</div></div>`;
+  }).filter(Boolean);
+  const rest=(S.sources||[]).filter(s=>!usedSrc.has(s.id));
+  if(rest.length)grpRows.push(`<div><div class="sub" style="font-size:11px;margin-bottom:4px;font-weight:600">Lainnya</div><div class="chk-grid">${rest.map(mkChip).join('')}</div></div>`);
+  const homeSrcHtml=grpRows.join('');
+  if(sig.homeSources!==homeSrcHtml){$('#homeSources').innerHTML=homeSrcHtml;sig.homeSources=homeSrcHtml;}
+  $('#nextRun').innerHTML=cfg.schedule.enabled&&S.next_run
+    ? `${ICON('clock')}Jadwal <b>${esc(S.next_run.slice(11,16))}</b> · DB ${c.u||0} (${esc(pullAgo)})`
+    : `${ICON('db')}DB: <b>${c.u||0}</b> siap · update ${esc(pullAgo)}`;
+
+  // Target groups checklist
+  const gMap=new Map();
+  for(const g of (S.state.groups||[]))gMap.set(g.jid,g);
+  for(const j of [...(cfg.allowedJids||[]),...(cfg.testJids||[])]){
+    if(!gMap.has(j))gMap.set(j,{jid:j,subject:j.replace(/@g\.us$/,''),members:0});
+  }
+  if(!sendJidsInit&&gMap.size){
+    for(const j of (cfg.allowedJids||[]))sendJids.add(j);
+    sendJidsInit=true;
+  }
+  const allowedSet=new Set(cfg.allowedJids||[]);
+  const testSet=new Set(cfg.testJids||[]);
+  const rank=j=>allowedSet.has(j)?2:(testSet.has(j)?1:0);
+  const allGroups=[...gMap.values()].sort((a,b)=>rank(b.jid)-rank(a.jid));
+  const homeGrpHtml=allGroups.length
+    ? allGroups.map(g=>`<label class="chk" title="${esc(g.jid)}"><input type="checkbox" data-send-jid="${esc(g.jid)}" ${sendJids.has(g.jid)?'checked':''}>${esc(g.subject)}${testSet.has(g.jid)?' <span class="badge fl" style="padding:0 5px;font-size:10px">Test</span>':''}${g.members?` <span class="sub">(${g.members})</span>`:''}</label>`).join('')
+    : '<span class="sub">Tekan Deteksi untuk memuat grup</span>';
+  if(sig.homeGroups!==homeGrpHtml){$('#homeGroups').innerHTML=homeGrpHtml;sig.homeGroups=homeGrpHtml;}
+  $('#homeDetectGroups').disabled=busy;
+
+  // Queue list
+  const testModeSend=isOnlyTestSelected();
+  $('#qCount').textContent=`${E.queue_pending??0}`;
+  if(!anyQueueArm()){
+    const qHtml=(S.queue||[]).map((it,i)=>{
+      const canSend=testModeSend?!busy:(!it.shared&&!busy);
+      const sendLbl=testModeSend?'Tes':(it.shared?'Terkirim':'Kirim');
+      return `<div class="item ${it.shared&&!testModeSend?'done-item':''}" data-key="${esc(it.key)}">
+      <div class="row" style="align-items:flex-start"><div style="flex:1 1 200px;min-width:0">
+      <h3>${i+1}. ${esc(it.title)}</h3>
+      <div class="meta"><i><b>${esc(it.company)}</b></i>${it.location?`<i>· ${esc(it.location)}</i>`:''}
+      <i>${ICON('clock')}${esc(it.age||'')}</i><span class="badge ${it.score>=60?'hi':'sc'}">${it.score}</span>
+      ${it.shared?'<span class="badge done">terkirim</span>':''}
+      ${posBadges(it.pos)}${(it.flags||[]).map(badge).join('')}</div></div>
+      <div class="row" style="flex:none;gap:5px">
+      <button class="btn sm ${testModeSend?'warn':(it.shared?'':'pri')}" data-send ${canSend?'':'disabled'}>${ICON(it.shared&&!testModeSend?'check':'send')}${sendLbl}</button>
+      ${it.direct_url?`<a class="btn sm ok" href="${esc(it.direct_url)}" target="_blank" rel="noopener" title="Karir resmi PT">${ICON('shield')}Karir</a>`:''}
+      <button class="btn sm ico" data-cop title="Salin teks">${ICON('copy')}</button>
+      ${it.url?`<a class="btn sm ico" href="${esc(it.url)}" target="_blank" rel="noopener" title="Buka portal">${ICON('link')}</a>`:''}
+      <button class="btn sm ico" data-mark title="Hapus dari antrean">${ICON('x')}</button></div></div>
+      <pre class="wa">${esc(it.text)}</pre></div>`;
+    }).join('')
+      ||`<div class="empty">${ICON('send')}<span>${(c.u||0)>0?`Antrean kirim kosong (${c.u} loker siap di DB${cfg.query?` · filter "${esc(cfg.query)}"`:''})`:'Antrean kirim kosong'}</span>
+        <div class="row" style="margin-top:4px">${(c.u||0)>0?`<button class="btn sm pri" data-empty-act="queue" ${busy?'disabled':''}>${ICON('list')}Susun ${cfg.limit||10} loker dari DB</button>`:''}
+        ${(cfg.query||cfg.remoteOnly)?`<button class="btn sm" data-empty-act="reset" ${busy?'disabled':''}>Reset Filter</button>`:''}</div></div>`;
+    setHtmlPreserve($('#qList'),qHtml,'qList');
+  }
+
+  // Dock: Jobs & live terminal
+  const jobList=S.jobs||[];
+  $('#jobCount').textContent=jobList.length;
+  $('#paneJobBadge').textContent=jobList.length;
+  const jobsHtml=jobList.length?jobList.map(j=>{
+    const run=j.status==='jalan'||j.status==='antre';
+    const cls=run?'warn':j.status==='selesai'?'on':'off';
+    const ic=run?ICON('refresh','spin'):j.status==='selesai'?ICON('check'):ICON('x');
+    return `<div class="job ${run?'running':''}">
+      <div class="job-h">
+        <b>${esc(JOBNAME[j.name]||j.label||j.name)}</b>
+        <span class="chip ${cls}" style="padding:1px 6px;font-size:10.5px">${ic}${esc(j.status)}</span>
+        <span class="spacer"></span>
+        <span class="sub" style="font-size:11px">${esc((j.started||'').slice(11,19))}</span>
+      </div>
+      ${j.lines&&j.lines.length?`<pre class="term term-mini">${esc(j.lines.slice(-18).join('\n'))}</pre>`:''}
+    </div>`;
+  }).join('')
+  :`<div class="empty">${ICON('term')}<span>Belum ada aktivitas</span></div>`;
+  setHtmlPreserve($('#jobs'),jobsHtml,'jobs');
+  const firstTerm=$('#jobs .job.running .term');
+  if(firstTerm)firstTerm.scrollTop=firstTerm.scrollHeight;
+
+  renderSettings();
+  renderListen();
+  renderAi();
+}
+
+function renderSettings(){
+  const cfg=S.config, E=S.env||{}, LL=S.listen||{};
+  $('#pullWarn').innerHTML=!(cfg.pullSchedule&&cfg.pullSchedule.enabled)
+    ? `<span class="badge fl">Update DB otomatis mati</span>`
+    : `<span class="badge good">${ICON('check')}Aktif · update DB berikutnya ${S.next_pull?esc(S.next_pull.slice(11,16)):'-'}</span>`;
+  $('#liveWarn').innerHTML=!cfg.schedule.enabled
+    ? `<span class="badge fl">${ICON('alert')}Jadwal kirim masih MATI</span>`
+    : `<span class="badge good">${ICON('check')}Aktif · kirim berikutnya ${S.next_run?esc(S.next_run.slice(11,16)):'-'}</span>`;
+
+  const pTimesHtml=((cfg.pullSchedule&&cfg.pullSchedule.times)||[]).map(t=>`<span class="chip">${ICON('clock')}${esc(t)}<button class="btn xs ghost" data-pdel="${esc(t)}" style="padding:0 2px">${ICON('x')}</button></span>`).join('')||'<span class="sub">Belum ada jam</span>';
+  if(sig.ptimes!==pTimesHtml){$('#pullTimes').innerHTML=pTimesHtml;sig.ptimes=pTimesHtml;}
+
+  const timesHtml=(cfg.schedule.times||[]).map(t=>`<span class="chip">${ICON('clock')}${esc(t)}<button class="btn xs ghost" data-del="${esc(t)}" style="padding:0 2px">${ICON('x')}</button></span>`).join('')||'<span class="sub">Belum ada jam</span>';
+  if(sig.times!==timesHtml){$('#times').innerHTML=timesHtml;sig.times=timesHtml;}
+
+  for(const k of ['minScore','maxAgeH','maxPerRun','maxForeignPerRun','delayMinSec','delayMaxSec']){
+    syncInputVal($(`#filters [data-k="${k}"]`),cfg[k],'f:'+k);
+  }
+  syncInputVal($('#schedMaxPerRun'),cfg.maxPerRun,'schedMaxPerRun');
+
+  const gName=new Map((S.state.groups||[]).map(g=>[g.jid,g.subject]));
+  const mainChips=(cfg.allowedJids||[]).map(j=>`<span class="chip on">${ICON('check')}${esc(gName.get(j)||j.replace(/@g\.us$/,''))}<button class="btn xs ghost" data-rm="${esc(j)}" style="padding:0 2px">${ICON('x')}</button></span>`);
+  const testChips=(cfg.testJids||[]).map(j=>`<span class="chip warn">${ICON('bolt')}Test: ${esc(gName.get(j)||j.replace(/@g\.us$/,''))}<button class="btn xs ghost" data-rm-test="${esc(j)}" style="padding:0 2px">${ICON('x')}</button></span>`);
+  const jidsHtml=[...mainChips,...testChips].join('')||'<span class="sub">Belum ada grup dipilih</span>';
+  if(sig.jids!==jidsHtml){$('#jids').innerHTML=jidsHtml;sig.jids=jidsHtml;}
+
+  const foundHtml=(S.state.groups||[]).map(g=>{
+    const on=(cfg.allowedJids||[]).includes(g.jid);
+    const ts=(cfg.testJids||[]).includes(g.jid);
+    return `<div class="check ${on||ts?'p':'f'}"><span class="ic">${ICON(on?'check':ts?'bolt':'users')}</span>
+      <span class="t">${esc(g.subject)}<small>${g.members} anggota${on?' · Grup Utama':ts?' · Mode Test (sandbox)':''}</small></span>
+      <div class="row" style="gap:4px">
+        <button class="btn xs ${on?'ok':'pri'}" data-add="${esc(g.jid)}">${on?'Utama ✓':'Utama'}</button>
+        <button class="btn xs ${ts?'warn':''}" data-test="${esc(g.jid)}" title="Grup uji coba — tidak mengurangi stok">${ts?'Test ✓':'Test'}</button>
+      </div></div>`;
+  }).join('')||'<div class="sub">Klik Deteksi untuk memuat grup WA</div>';
+  setHtmlPreserve($('#found'),foundHtml,'found');
+  $('#detect').disabled=isBusy();
+  $('#rePairBtn').disabled=isBusy();
+
+  const boardsHtml=(cfg.companyBoards||[]).map(b=>`<span class="chip">${esc(b)}<button class="btn xs ghost" data-rm-board="${esc(b)}" style="padding:0 2px">${ICON('x')}</button></span>`).join('')||'<span class="sub">Kosong</span>';
+  if(sig.boards!==boardsHtml){$('#boards').innerHTML=boardsHtml;sig.boards=boardsHtml;}
+
+  const blkHtml=(cfg.blockedCompanies||[]).map(b=>`<span class="chip off">${esc(b)}<button class="btn xs ghost" data-rm-blk="${esc(b)}" style="padding:0 2px">${ICON('x')}</button></span>`).join('')||'<span class="sub">Kosong</span>';
+  if(sig.blocked!==blkHtml){$('#blockedList').innerHTML=blkHtml;sig.blocked=blkHtml;}
+  $('#rejudgeBtn').disabled=isBusy();
+
+  const sysHtml=`
+    <dt>Node.js</dt><dd>${E.node?'OK':'Tidak ada'}</dd>
+    <dt>Baileys</dt><dd>${E.deps?'Terpasang':'Belum'}</dd>
+    <dt>Sesi WA</dt><dd>${E.paired?'Tertaut':'Belum'}</dd>
+    <dt>Database</dt><dd>${(S.db/1048576).toFixed(1)} MB</dd>
+    <dt>Bot @loker</dt><dd>${LL.running?'Aktif (pid '+LL.pid+')':'Mati'}</dd>
+    <dt>Panel</dt><dd>127.0.0.1:${cfg.port}</dd>`;
+  if(sig.sys!==sysHtml){$('#sys').innerHTML=sysHtml;sig.sys=sysHtml;}
+}
+
+function renderListen(){
+  const L=S.listen||{};
+  $('#lisChip').className='chip '+(L.running?'on':'off');
+  $('#lisChip').innerHTML=(L.running?ICON('check'):ICON('x'))+(L.running?'aktif':'mati');
+  if(!$('#lisSw').disabled){$('#lisOn').disabled=!!L.running;$('#lisOff').disabled=!L.running;}
+  $('#lisAutoSw').checked=!!L.autostart;
+  $('#lisAllSw').checked=!!L.allowAll;
+  $('#lisModeNote').textContent=`Maks 5 · rotasi ${L.askCooldownH||4}j · stok aman`;
+  $('#lisAllowWrap').classList.toggle('hidden',!!L.allowAll);
+
+  syncInputVal($('#lisFields [data-lk="names"]'),(L.names||[]).join(', '),'l:names');
+  syncInputVal($('#lisFields [data-lk="maxPerHour"]'),L.maxPerHour,'l:maxPerHour');
+  syncInputVal($('#lisFields [data-lk="perSenderPerHour"]'),L.perSenderPerHour,'l:perSenderPerHour');
+  syncInputVal($('#lisFields [data-lk="replyDelaySec"]'),L.replyDelaySec,'l:replyDelaySec');
+  syncInputVal($('#lisFields [data-lk="groupCooldownSec"]'),L.groupCooldownSec,'l:groupCooldownSec');
+  syncInputVal($('#lisFields [data-lk="askCooldownH"]'),L.askCooldownH,'l:askCooldownH');
+
+  const sendersHtml=(L.senders||[]).length?(L.senders||[]).map(s=>`<div class="check ${s.allowed?'p':'f'}">
+    <span class="ic">${ICON(s.allowed?'check':'users')}</span>
+    <span class="t">${esc(s.name||'(tanpa nama)')}<small>${esc(mask(s.jid))}</small></span>
+    <button class="btn xs ${s.allowed?'':'pri'}" data-allow="${esc(s.jid)}">${s.allowed?'Diizinkan':'Izinkan'}</button></div>`).join('')
+    :'<div class="sub">Belum ada anggota tercatat</div>';
+  setHtmlPreserve($('#lisSenders'),sendersHtml,'lisSenders');
+}
+
+function renderAi(){
+  const A=S.ai||{};
+  $('#aiSw').checked=!!A.enabled;
+
+  const PM={};(A.ping||[]).forEach(p=>{PM[p.model]=p;});
+  const tanda=m=>{const p=PM[m];return !p?' ○':(p.ok?' ● '+p.ms+'ms':' ✕');};
+  const ML=(A.modelList||[]).slice();
+  if(A.model&&!ML.includes(A.model))ML.unshift(A.model);
+  const fHtml=`<label class="f" style="flex:2 1 160px">Model<select data-ak="model">${ML.map(m=>`<option value="${esc(m)}" ${m===A.model?'selected':''}>${esc(m+tanda(m))}</option>`).join('')}</select></label>`+
+    `<label class="f">Batas/jam<input data-ak="maxCallsPerHour" type="number" min="1" max="200" value="${A.maxCallsPerHour||40}"></label>`+
+    `<label class="f">Timeout<input data-ak="timeoutSec" type="number" min="4" max="60" value="${A.timeoutSec||25}"></label>`;
+  if(!$('#aiFields').contains(document.activeElement)&&sig.aiFields!==fHtml){$('#aiFields').innerHTML=fHtml;sig.aiFields=fHtml;}
+
+  syncInputVal($('#aiStyle'),A.style||'','ai:style');
+  const prHtml=(A.stylePreset||[]).map(x=>`<button class="btn xs" data-st="${esc(x[1])}">${esc(x[0])}</button>`).join('');
+  if(sig.aiPreset!==prHtml){$('#aiStylePreset').innerHTML=prHtml;sig.aiPreset=prHtml;}
+
+  const kBadge=A.key==='kosong'?'<span class="chip off">Key kosong</span>':`<span class="chip on">${ICON('key')}Key OK</span>`;
+  const chipHtml=kBadge+`<span class="chip">${A.used||0}/${A.limit||40}/j</span>`;
+  if(sig.aiChip!==chipHtml){$('#aiChip').innerHTML=chipHtml;sig.aiChip=chipHtml;}
+
+  const pingHtml=(A.ping||[]).map(p=>`<div class="row" style="padding:3px 0;border-bottom:1px solid var(--line-soft);font-size:11.5px">
+    <span class="badge ${p.ok?'hi':'bad'}">${p.ok?p.ms+'ms':'gagal'}</span>
+    <b>${esc(p.model)}</b>
+    <span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(p.ok?'ok':p.pesan)}</span>
+  </div>`).join('')||'<div class="sub">Belum ada data ping</div>';
+  if(sig.aiPing!==pingHtml){$('#aiPingList').innerHTML=pingHtml;sig.aiPing=pingHtml;}
+}
+
+let wasBusy=false;
+async function tick(delay){
+  clearTimeout(jobTimer);
+  if(delay){jobTimer=setTimeout(()=>tick(),delay);return;}
+  try{
+    S=await api('/api/state');
+    const nowBusy=isBusy();
+    render();
+    if(wasBusy&&!nowBusy&&cur==='db')loadDb();
+    wasBusy=nowBusy;
+    if(isDockOpen())loadAllLogs();
+  }catch{}
+  jobTimer=setTimeout(()=>tick(),isBusy()?1400:4500);
+}
+
+// Restore preferred dock mode, size, and open state
+const savedOpen=localStorage.getItem('lokerDockOpen');
+setDockMode(dockMode);
+if(savedOpen==='0'||(savedOpen===null&&window.innerWidth<=980&&dockMode!=='bottom'))setDockOpen(false);
+else setDockOpen(true);
+initDockResizers();
+buildStaticForms();
+initEvents();
+tick();
+</script>
+</body>
+</html>

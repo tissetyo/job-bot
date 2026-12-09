@@ -1,0 +1,18 @@
+{
+  "name": "loker-wabot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "bot pengirim loker ke grup WhatsApp lewat Baileys",
+  "scripts": {
+    "pair": "node send.mjs --pair",
+    "groups": "node send.mjs --groups",
+    "dry": "node send.mjs --dry",
+    "live": "node send.mjs --live"
+  },
+  "dependencies": {
+    "baileys": "^7.0.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

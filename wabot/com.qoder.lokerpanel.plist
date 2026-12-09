@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Opsional: bikin panel hidup sendiri setiap kali login. Jadwal kirimnya diatur dari UI, bukan di sini.
+     Pasang: cp wabot/com.qoder.lokerpanel.plist ~/Library/LaunchAgents && launchctl load ~/Library/LaunchAgents/com.qoder.lokerpanel.plist
+     Batal:  launchctl unload ~/Library/LaunchAgents/com.qoder.lokerpanel.plist && rm ~/Library/LaunchAgents/com.qoder.lokerpanel.plist -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.qoder.lokerpanel</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>ProgramArguments</key><array>
+    <string>/bin/sh</string>
+    <string>/path/to/qo-job/panel.sh</string>
+    <string>start</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><false/>
+  <key>StandardOutPath</key><string>/path/to/qo-job/log/launchd.out</string>
+  <key>StandardErrorPath</key><string>/path/to/qo-job/log/launchd.err</string>
+</dict></plist>
