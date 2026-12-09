@@ -30,7 +30,7 @@ SKILLS = [
     ("Spring Boot", r"\bspring\s*boot\b", "backend"),
     ("PHP", r"\bphp\b", "backend"),
     ("Laravel", r"\blaravel\b", "backend"),
-    ("C# / .NET", r"\b(c#|\.net|dotnet|asp\.net)\b", "backend"),
+    ("C# / .NET", r"(?:(?<!\w)c#|(?<![a-z0-9\-])\.net\b|\bdotnet\b|\basp\.net\b)", "backend"),
     ("Ruby / Rails", r"\b(ruby|rails)\b", "backend"),
     ("Rust", r"\brust\b", "backend"),
     ("GraphQL", r"\bgraphql\b", "backend"),
