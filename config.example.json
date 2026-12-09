@@ -9,6 +9,7 @@
     "chrome",
     "1.0"
   ],
+  "lang": "en",
   "query": "",
   "limit": 10,
   "minScore": 40,

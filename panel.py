@@ -32,7 +32,7 @@ PY = sys.executable or "python3"
 
 DEFAULT_CONF = {
     "allowedJids": [], "testJids": [], "maxPerRun": 3, "delayMinSec": 45, "delayMaxSec": 90,
-    "browser": ["LokerShare", "chrome", "1.0"], "query": "", "limit": 10,
+    "browser": ["LokerShare", "chrome", "1.0"], "lang": "en", "query": "", "limit": 10,
     "minScore": 40, "maxAgeH": 336, "remoteOnly": False, "maxForeignPerRun": 2, "port": 8765,
     "enabledSources": list(loker.DEFAULT_SOURCES),
     "companyBoards": list(loker.DEFAULT_COMPANY_BOARDS),
@@ -205,6 +205,10 @@ def patch_conf(body):
                         else:
                             buang.append(f"{kk} harus berupa angka")
                 cfg["ai"] = ai
+            elif k == "lang":
+                lv = str(v or "").strip().lower()
+                if lv in ("en", "id"):
+                    cfg["lang"] = lv
             elif k == "query":
                 cfg["query"] = str(v).strip()[:80]
             elif k == "remoteOnly":

@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel Loker</title>
+<title>qo-job — Job Aggregator &amp; WhatsApp Bot</title>
 <style>
+.lang-sw{display:inline-flex;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#f9fafb}
+.lang-sw button{border:0;background:transparent;padding:4px 8px;font:600 11px/1.2 inherit;color:#6b7280;cursor:pointer}
+.lang-sw button.sel{background:#111827;color:#fff}
 :root{
   --bg:#f7f8fa;
   --sidebar:#fbfbfc;
@@ -478,10 +481,11 @@ details.dbg pre{margin:0;white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Menl
       <h1 class="page-title" id="pageTitle">Kirim Loker</h1>
       <div class="chips" id="chips"></div>
       <div class="spacer"></div>
-      <button class="btn sm soft" id="topPullBtn" title="Tarik loker terbaru dari internet ke database"><svg><use href="#i-down"/></svg>Update DB</button>
-      <button class="btn sm" id="toggleRight" title="Buka/Tutup panel aktivitas">
+      <div class="lang-sw" id="langSw" title="Language / Bahasa"><button data-lang="en">EN</button><button data-lang="id">ID</button></div>
+      <button class="btn sm soft" id="topPullBtn" title="Pull latest jobs from the internet into the database"><svg><use href="#i-down"/></svg><span>Update DB</span></button>
+      <button class="btn sm" id="toggleRight" title="Toggle activity panel">
         <svg id="rBtnIcon"><use href="#i-panel-r"/></svg>
-        <span id="rBtnTxt">Aktivitas</span>
+        <span id="rBtnTxt">Activity</span>
       </button>
     </header>
 
@@ -891,17 +895,108 @@ const dbCheckedSources=new Set();
 const sendJids=new Set();
 const getSendJids=()=>[...sendJids];
 
+let LANG=(localStorage.getItem('qo_lang')==='id')?'id':'en';
+const I18N={
+  en:{
+    brand:'qo-job', waActive:'WhatsApp connected', waNeed:'Pair WhatsApp', loading:'Loading…',
+    navMain:'Main', navAuto:'Automation', navSys:'System',
+    v_home:'Send Jobs', v_db:'All Jobs', v_sched:'Schedule & Groups', v_ai:'Group Bot', v_set:'Settings',
+    footSched:'Schedule', footBot:'Bot @loker', quit:'Shut Down Panel',
+    topPull:'Update DB', activity:'Activity',
+    setupTitle:'Complete setup', qrWait:'Preparing QR…', qrHelp:'Scan via WhatsApp → Linked Devices',
+    filterQueue:'Queue Filter', fromDb:'from DB', kw:'Keywords', kwPh:'Empty = all roles, or e.g. developer, ui ux, data',
+    qty:'Count', maxAge:'Max age', allBtn:'All', indoBtn:'ID', mainBtn:'Main',
+    buildQueue:'Build Queue', verifyCareer:'Verify Official Career',
+    sendQueue:'Send Queue', preview:'Preview', markAll:'Mark All', sendAll:'Send All',
+    targetGroups:'Target groups', detect:'Detect',
+    pullCard:'Pull from Internet', toDb:'to DB', pullQPh:'Optional keywords for LinkedIn/JobStreet/Indeed (e.g. flutter, ui ux)',
+    pullBtn:'Pull New Jobs',
+    incomingHint:'Saved browser HTML files in <code>incoming/</code> (<code>glints.html</code>, <code>glassdoor.html</code>, <code>wellfound.html</code>, <code>nodeflair.html</code>, <code>techinasia.html</code>) are imported automatically on Pull.',
+    dbCard:'Job Database', pruneOld:'Prune old', dqPh:'Search database (role, company, city)…',
+    allAge:'All ages', newest:'Newest posted', fetched:'Recently pulled', highest:'Highest score',
+    unshared:'Unshared', allOpt:'All', filterBtn:'Filter',
+    pullSchedTitle:'DB Update Schedule', pullSchedDesc:'Automatically pull new jobs from the internet into the database. Does not modify your send queue or pause the group bot.',
+    sendSchedTitle:'Send Queue Schedule', sendSchedDesc:'Automatically send from the queue built on the Send Jobs page (no extra internet scraping).',
+    clearAll:'Clear all', add1Time:'Add 1 time', genBtn:'Generate',
+    pullSchedOn:'Auto DB update active', sendSchedOn:'Send schedule active',
+    waGroups:'WhatsApp Groups', addBtn:'Add',
+    botEnable:'Enable', botDisable:'Disable', allowAll:'Allow all group members',
+    botModeNote:'Search mode · max 5', allowSenders:'Allowed senders', testCmd:'Test command', testBtn:'Test',
+    testPlaceholder:'Test output appears here.',
+    aiActive:'Active', saveBtn:'Save', replyStyle:'Reply style', sampleBtn:'Sample',
+    aiModels:'AI model & speed', checkBtn:'Check', syncBtn:'Sync',
+    filterDelay:'Filters & Send Delay', botLimits:'Bot @loker Limits', atsBoards:'Official Company ATS',
+    blockCo:'Blocked Companies', rejudgeBtn:'Rejudge DB', blockBtn:'Block', sysStatus:'System Status',
+    paneProgress:'Progress', paneSendLog:'Send Log',
+    sg_id:'Indonesia & Asia', sg_ats:'Official Career & Startups', sg_rem:'Global Remote',
+    job_pull:'Pull jobs', job_pull_schedule:'DB Update Schedule', job_verify:'Verify careers', job_rejudge:'Rejudge DB',
+    job_queue:'Build queue', job_dry:'Preview', job_live:'Send all', job_one:'Send 1 job',
+    job_run:'Pull & queue', job_schedule:'Send schedule', job_pair:'Pair WA', job_groups:'Detect groups', job_deps:'Install Baileys',
+    pos_career:'Official Career', pos_rem_global:'Global Remote', pos_rem_id:'Remote ID', pos_id:'Indonesia',
+    pos_visa:'Visa/Relocation', pos_abroad_visa:'Relocation (Visa OK)', pos_gov:'Official',
+    neg_no_visa:'No visa sponsorship',
+    pullOff:'Auto DB update off', pullNext:'Active · next DB update',
+    sendOff:'Send schedule is OFF', sendNext:'Active · next send',
+    emptyQueue:'Send queue is empty', readyInDb:'jobs ready in DB', buildFromDb:'Build {n} jobs from DB', resetFilter:'Reset Filter',
+    noActivity:'No activity yet',
+  },
+  id:{
+    brand:'Panel Loker', waActive:'WhatsApp aktif', waNeed:'Perlu tautkan WA', loading:'Memuat…',
+    navMain:'Utama', navAuto:'Otomasi', navSys:'Sistem',
+    v_home:'Kirim Loker', v_db:'Semua Loker', v_sched:'Jadwal & Grup', v_ai:'Bot Grup', v_set:'Pengaturan',
+    footSched:'Jadwal', footBot:'Bot @loker', quit:'Matikan Panel',
+    topPull:'Update DB', activity:'Aktivitas',
+    setupTitle:'Lengkapi dulu', qrWait:'Menyiapkan QR…', qrHelp:'Pindai via WhatsApp → Perangkat Tertaut',
+    filterQueue:'Filter Antrean', fromDb:'dari DB', kw:'Kata kunci', kwPh:'Kosong = semua posisi, atau mis. developer, ui ux, data',
+    qty:'Jumlah', maxAge:'Umur maks', allBtn:'Semua', indoBtn:'Indo', mainBtn:'Utama',
+    buildQueue:'Susun Antrean', verifyCareer:'Cek Karir Resmi',
+    sendQueue:'Antrean Kirim', preview:'Pratinjau', markAll:'Tandai Semua', sendAll:'Kirim Semua',
+    targetGroups:'Grup tujuan', detect:'Deteksi',
+    pullCard:'Tarik dari Internet', toDb:'ke DB', pullQPh:'Kata kunci khusus LinkedIn/JobStreet/Indeed (opsional, mis. flutter, ui ux)',
+    pullBtn:'Tarik Loker Baru',
+    incomingHint:'File HTML simpanan browser di <code>incoming/</code> (<code>glints.html</code>, <code>glassdoor.html</code>, <code>wellfound.html</code>, <code>nodeflair.html</code>, <code>techinasia.html</code>) ikut terbaca otomatis saat klik Tarik Loker Baru.',
+    dbCard:'Database Loker', pruneOld:'Hapus lama', dqPh:'Cari di database (posisi, PT, kota)…',
+    allAge:'Semua umur', newest:'Terbaru upload', fetched:'Baru ditarik', highest:'Skor tertinggi',
+    unshared:'Belum dishare', allOpt:'Semua', filterBtn:'Filter',
+    pullSchedTitle:'Jadwal Update DB', pullSchedDesc:'Tarik loker baru dari internet ke database secara otomatis. Tidak mengubah antrean kirim & tidak menjeda bot grup.',
+    sendSchedTitle:'Jadwal Kirim Antrean', sendSchedDesc:'Kirim otomatis dari antrean yang sudah disusun di halaman Kirim Loker (tidak menarik internet lagi).',
+    clearAll:'Hapus semua', add1Time:'Tambah 1 jam', genBtn:'Buat',
+    pullSchedOn:'Update DB otomatis aktif', sendSchedOn:'Jadwal kirim aktif',
+    waGroups:'Grup WhatsApp', addBtn:'Tambah',
+    botEnable:'Aktifkan', botDisable:'Matikan', allowAll:'Semua anggota boleh panggil',
+    botModeNote:'Mesin pencari · maks 5', allowSenders:'Pengirim diizinkan', testCmd:'Tes perintah', testBtn:'Tes',
+    testPlaceholder:'Hasil tes tampil di sini.',
+    aiActive:'Aktif', saveBtn:'Simpan', replyStyle:'Gaya balasan', sampleBtn:'Contoh',
+    aiModels:'Model & kecepatan AI', checkBtn:'Cek', syncBtn:'Sinkron',
+    filterDelay:'Filter & Jeda Kirim', botLimits:'Batas Bot @loker', atsBoards:'Karir Resmi PT (ATS)',
+    blockCo:'Blokir Perusahaan', rejudgeBtn:'Nilai Ulang DB', blockBtn:'Blokir', sysStatus:'Status Sistem',
+    paneProgress:'Progres', paneSendLog:'Log Kirim',
+    sg_id:'Indonesia & Asia', sg_ats:'Karir Resmi & Startup', sg_rem:'Remote Global',
+    job_pull:'Ambil loker', job_pull_schedule:'Jadwal Update DB', job_verify:'Cek karir resmi', job_rejudge:'Nilai ulang DB',
+    job_queue:'Susun antrean', job_dry:'Pratinjau', job_live:'Kirim semua', job_one:'Kirim 1 loker',
+    job_run:'Cari & susun', job_schedule:'Jadwal kirim', job_pair:'Tautkan WA', job_groups:'Deteksi grup', job_deps:'Pasang Baileys',
+    pos_career:'Karir Resmi', pos_rem_global:'Remote Global', pos_rem_id:'Remote ID', pos_id:'Loker Indonesia',
+    pos_visa:'Dukungan Visa/Relokasi', pos_abroad_visa:'Perlu pindah (visa didukung)', pos_gov:'Resmi',
+    neg_no_visa:'Iklan menolak sponsor visa',
+    pullOff:'Update DB otomatis mati', pullNext:'Aktif · update DB berikutnya',
+    sendOff:'Jadwal kirim masih MATI', sendNext:'Aktif · kirim berikutnya',
+    emptyQueue:'Antrean kirim kosong', readyInDb:'loker siap di DB', buildFromDb:'Susun {n} loker dari DB', resetFilter:'Reset Filter',
+    noActivity:'Belum ada aktivitas',
+  }
+};
+const t=k=>(I18N[LANG]&&I18N[LANG][k])||I18N.en[k]||k;
+
 const VIEWS=['home','db','sched','ai','set'];
-const VIEW_TITLE={home:'Kirim Loker',db:'Semua Loker',sched:'Jadwal & Grup',ai:'Bot Grup',set:'Pengaturan'};
+const VIEW_TITLE=new Proxy({},{get:(_,k)=>t('v_'+k)});
 const MAIN_SOURCES=['company','himalayas','wwr','linkedin','jobstreet','remoteok','remotive','indeed','kalibrr','cake','ycombinator'];
 const INDO_SOURCES=['jobstreet','linkedin','indeed','kalibrr','cake','company'];
 const SRC_GROUPS=[
-  {t:'Indonesia & Asia', ids:['jobstreet','linkedin','indeed','kalibrr','cake','jobstreet_sea','linkedin_sea','kalibrr_sea']},
-  {t:'Karir Resmi & Startup', ids:['company','ycombinator','hn']},
-  {t:'Remote Global', ids:['himalayas','wwr','jobicy','remoteok','remotive','workingnomads','pythonjobs','arbeitnow']},
+  {tk:'sg_id', ids:['jobstreet','linkedin','indeed','kalibrr','cake','jobstreet_sea','linkedin_sea','kalibrr_sea']},
+  {tk:'sg_ats', ids:['company','ycombinator','hn']},
+  {tk:'sg_rem', ids:['himalayas','wwr','jobicy','remoteok','remotive','workingnomads','pythonjobs','arbeitnow']},
 ];
 const SRC_LABEL_MAP={
-  company:'Karir Perusahaan', himalayas:'Himalayas', wwr:'WeWorkRemotely',
+  company:'Company Careers', himalayas:'Himalayas', wwr:'WeWorkRemotely',
   linkedin:'LinkedIn', linkedin_sea:'LinkedIn Asia', jobstreet:'JobStreet', jobstreet_sea:'JobStreet SG/MY',
   jobicy:'Jobicy', arbeitnow:'Arbeitnow', remoteok:'RemoteOK', remotive:'Remotive',
   workingnomads:'Working Nomads', hn:'Hacker News', pythonjobs:'Python Jobs',
@@ -910,30 +1005,95 @@ const SRC_LABEL_MAP={
   techinasia:'Tech in Asia', glints:'Glints', hiringcafe:'HiringCafe',
 };
 const srcLabel=id=>{
+  if(id==='company')return LANG==='id'?'Karir Perusahaan':'Company Careers';
   const hit=S&&Array.isArray(S.sources)&&S.sources.find(x=>x.id===id);
   return (hit&&hit.label)||SRC_LABEL_MAP[id]||id;
 };
-const JOBNAME={
-  pull:'Ambil loker', pull_schedule:'Jadwal Update DB', verify:'Cek karir resmi', rejudge:'Nilai ulang DB',
-  queue:'Susun antrean', dry:'Pratinjau', live:'Kirim semua', one:'Kirim 1 loker',
-  run:'Cari & susun', schedule:'Jadwal kirim', pair:'Tautkan WA',
-  groups:'Deteksi grup', deps:'Pasang Baileys'
-};
+const JOBNAME=new Proxy({},{get:(_,k)=>t('job_'+k)});
 const HARD=['SKAM','TANPA-NAMA','KONTAK-WA','MENJELMA-MERK','TUA','KHUSUS-LUAR','BLOKIR-PERUSAHAAN'];
-const POS_LABEL={
-  'KARIR-PERUSAHAAN':'Karir Resmi',
-  'LOKIR-KE-SITUS-PERUSAHAAN':'Karir Resmi',
-  'TERVERIFIKASI-KARIR':'Karir Resmi',
-  'REMOTE-GLOBAL':'Remote Global',
-  'REMOTE-ID':'Remote ID',
-  'ID-LOKAL':'Loker Indonesia',
-  'VISA-SPONSOR':'Dukungan Visa/Relokasi',
-  'LUAR-VISA':'Perlu pindah (visa didukung)',
-  'RESMI-PEMERINTAH':'Resmi'
-};
-const NEG_LABEL={'VISA-TIDAK':'Iklan menolak sponsor visa'};
-const badge=f=>`<span class="badge ${HARD.includes(f)?'bad':'fl'}">${esc(NEG_LABEL[f]||f)}</span>`;
-const posBadges=arr=>[...new Set((arr||[]).map(f=>POS_LABEL[f]||f))].map(l=>`<span class="badge good">${ICON('shield')}${esc(l)}</span>`).join('');
+const posLabel=f=>({
+  'KARIR-PERUSAHAAN':t('pos_career'),'LOKIR-KE-SITUS-PERUSAHAAN':t('pos_career'),'TERVERIFIKASI-KARIR':t('pos_career'),
+  'REMOTE-GLOBAL':t('pos_rem_global'),'REMOTE-ID':t('pos_rem_id'),'ID-LOKAL':t('pos_id'),
+  'VISA-SPONSOR':t('pos_visa'),'LUAR-VISA':t('pos_abroad_visa'),'RESMI-PEMERINTAH':t('pos_gov'),
+}[f]||f);
+const badge=f=>`<span class="badge ${HARD.includes(f)?'bad':'fl'}">${esc(f==='VISA-TIDAK'?t('neg_no_visa'):f)}</span>`;
+const posBadges=arr=>[...new Set((arr||[]).map(posLabel))].map(l=>`<span class="badge good">${ICON('shield')}${esc(l)}</span>`).join('');
+
+function applyLang(){
+  document.documentElement.lang=LANG;
+  $$('#langSw button').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));
+  const setTxt=(sel,txt)=>{const el=$(sel);if(el)el.textContent=txt;};
+  const setPh=(sel,txt)=>{const el=$(sel);if(el)el.placeholder=txt;};
+  const setBtnLabel=(sel,txt)=>{const el=$(sel);if(!el)return;const svg=el.querySelector('svg');el.innerHTML=(svg?svg.outerHTML:'')+esc(txt);};
+  setTxt('.brand-t b',t('brand'));
+  const navSecs=$$('#nav .nav-sec');
+  if(navSecs[0])navSecs[0].textContent=t('navMain');
+  if(navSecs[1])navSecs[1].textContent=t('navAuto');
+  if(navSecs[2])navSecs[2].textContent=t('navSys');
+  for(const v of VIEWS)setTxt(`#nav button[data-v="${v}"] span:first-of-type`,t('v_'+v));
+  setTxt('#pageTitle',t('v_'+cur));
+  setBtnLabel('#quitBtn',t('quit'));
+  setTxt('#topPullBtn span',t('topPull'));
+  setTxt('#rBtnTxt',t('activity'));
+  const rHeadB=$('#sideR .r-head b');
+  if(rHeadB){const ic=rHeadB.querySelector('svg');rHeadB.innerHTML=(ic?ic.outerHTML:'')+esc(t('activity'));}
+  setTxt('#paneJobs .pane-h span:first-of-type',t('paneProgress'));
+  const pSendSpan=$('#paneSend .pane-h span:first-of-type');if(pSendSpan)pSendSpan.textContent=t('paneSendLog');
+  setBtnLabel('#homeActions button[data-job="queue"]',t('buildQueue'));
+  setBtnLabel('#homeActions button[data-job="verify"]',t('verifyCareer'));
+  setBtnLabel('#qActions button[data-job="dry"]',t('preview'));
+  setBtnLabel('#qActions button[data-job="markAll"]',t('markAll'));
+  setBtnLabel('#qActions button[data-job="live"]',t('sendAll'));
+  setTxt('#srcAllBtn',t('allBtn')); setTxt('#srcIndoBtn',t('indoBtn')); setTxt('#srcMainBtn',t('mainBtn'));
+  setPh('#homeQuery',t('kwPh')); setPh('#pullQ',t('pullQPh')); setPh('#dq',t('dqPh'));
+  setBtnLabel('#dbPullBtn',t('pullBtn')); setBtnLabel('#dgo',t('filterBtn')); setBtnLabel('#pruneBtn',t('pruneOld'));
+  setBtnLabel('#homeDetectGroups',t('detect')); setBtnLabel('#detect',t('detect'));
+  setBtnLabel('#lisOn',t('botEnable')); setBtnLabel('#lisOff',t('botDisable'));
+  setBtnLabel('#askGo',t('testBtn')); setBtnLabel('#aiKeyOn',t('saveBtn')); setBtnLabel('#aiPrev',t('sampleBtn'));
+  setBtnLabel('#aiCheck',t('checkBtn')); setBtnLabel('#aiSync',t('syncBtn'));
+  setBtnLabel('#addPullTime',t('add1Time')); setBtnLabel('#addTime',t('add1Time'));
+  setTxt('#clearPullTimes',t('clearAll')); setTxt('#clearSchedTimes',t('clearAll'));
+  setTxt('#genPullTimes',t('genBtn')); setTxt('#genSchedTimes',t('genBtn'));
+  setBtnLabel('#addJid',t('addBtn')); setBtnLabel('#addBoard',t('addBtn'));
+  setBtnLabel('#addBlock',t('blockBtn')); setBtnLabel('#rejudgeBtn',t('rejudgeBtn'));
+  setTxt('#lisModeNote',t('botModeNote'));
+  const hMap=[
+    ['#v-home .card:nth-of-type(2) h2',`${ICON('list')}${esc(t('filterQueue'))} <span class="badge sc">${esc(t('fromDb'))}</span>`],
+    ['#v-home .card:nth-of-type(3) h2',`${ICON('send')}${esc(t('sendQueue'))} <span class="badge sc" id="qCount">${$('#qCount')?$('#qCount').textContent:'0'}</span>`],
+    ['#v-db .card:nth-of-type(1) h2',`${ICON('down')}${esc(t('pullCard'))} <span class="badge sc">${esc(t('toDb'))}</span>`],
+    ['#v-db .card:nth-of-type(2) h2',`${ICON('db')}${esc(t('dbCard'))} <span class="badge sc" id="dCount">${$('#dCount')?$('#dCount').textContent:'0'}</span>`],
+    ['#v-sched .col .card:nth-of-type(1) h2',`${ICON('down')}${esc(t('pullSchedTitle'))} <span class="badge sc">Internet → DB</span>`],
+    ['#v-sched .col .card:nth-of-type(2) h2',`${ICON('clock')}${esc(t('sendSchedTitle'))} <span class="badge sc">Queue → WA</span>`],
+    ['#v-sched .grid > .card h2',`${ICON('users')}${esc(t('waGroups'))}`],
+    ['#v-set .grid:nth-of-type(1) .card:nth-of-type(1) h2',`${ICON('cog')}${esc(t('filterDelay'))}`],
+    ['#v-set .grid:nth-of-type(1) .card:nth-of-type(2) h2',`${ICON('spark')}${esc(t('botLimits'))}`],
+    ['#v-set .grid:nth-of-type(2) .card:nth-of-type(1) h2',`${ICON('shield')}${esc(t('atsBoards'))}`],
+    ['#v-set .grid:nth-of-type(2) .card:nth-of-type(2) h2',`${ICON('trash')}${esc(t('blockCo'))}`],
+    ['#v-set > .card h2',`${ICON('db')}${esc(t('sysStatus'))}`],
+  ];
+  for(const [sel,html] of hMap){const el=$(sel);if(el)el.innerHTML=html;}
+  const d1=$('#v-sched .col .card:nth-of-type(1) > .sub'); if(d1)d1.textContent=t('pullSchedDesc');
+  const d2=$('#v-sched .col .card:nth-of-type(2) > .sub'); if(d2)d2.textContent=t('sendSchedDesc');
+  const psw=$('#pullSchedSw')?.closest('label')?.querySelector('b'); if(psw)psw.textContent=t('pullSchedOn');
+  const ssw=$('#schedSw2')?.closest('label')?.querySelector('b'); if(ssw)ssw.textContent=t('sendSchedOn');
+  const alw=$('#lisAllSw')?.closest('label')?.querySelector('b'); if(alw)alw.textContent=t('allowAll');
+  const inc=$('#v-db .card:nth-of-type(1) > .sub'); if(inc)inc.innerHTML=t('incomingHint');
+  const dAge0=$('#dAge option[value="0"]'); if(dAge0)dAge0.textContent=t('allAge');
+  const dS1=$('#dSort option[value="newest"]'); if(dS1)dS1.textContent=t('newest');
+  const dS2=$('#dSort option[value="fetched"]'); if(dS2)dS2.textContent=t('fetched');
+  const dS3=$('#dSort option[value="score"]'); if(dS3)dS3.textContent=t('highest');
+  const dN1=$('#dnew option[value="1"]'); if(dN1)dN1.textContent=t('unshared');
+  const dN0=$('#dnew option[value="0"]'); if(dN0)dN0.textContent=t('allOpt');
+  // Invalidate cached render signatures so dynamic sections re-render in new language
+  for(const k of Object.keys(sig))delete sig[k];
+  if(S)render();
+}
+function setLang(code){
+  LANG=code==='id'?'id':'en';
+  localStorage.setItem('qo_lang',LANG);
+  applyLang();
+  save({lang:LANG},null,true);
+}
 
 function toast(msg,kind=''){
   const t=document.createElement('div');
@@ -1703,7 +1863,7 @@ function render(){
 
   // Sidebar status & badges
   $('#waDot').className='dot '+(E.paired?'ok':'bad');
-  $('#waStatusTxt').textContent=E.paired?'WhatsApp aktif':'Perlu tautkan WA';
+  $('#waStatusTxt').textContent=E.paired?t('waActive'):t('waNeed');
   $('#navQBadge').textContent=E.queue_pending??0;
   $('#navDbBadge').textContent=c.u??0;
   $('#navSchedDot').className='dot '+(cfg.schedule.enabled?(cfg.schedule.live?'ok':'warn'):'');
@@ -1784,7 +1944,7 @@ function render(){
     const items=g.ids.map(id=>srcById.get(id)).filter(Boolean);
     items.forEach(s=>usedSrc.add(s.id));
     if(!items.length)return '';
-    return `<div><div class="sub" style="font-size:11px;margin-bottom:4px;font-weight:600">${esc(g.t)}</div><div class="chk-grid">${items.map(mkChip).join('')}</div></div>`;
+    return `<div><div class="sub" style="font-size:11px;margin-bottom:4px;font-weight:600">${esc(t(g.tk))}</div><div class="chk-grid">${items.map(mkChip).join('')}</div></div>`;
   }).filter(Boolean);
   const rest=(S.sources||[]).filter(s=>!usedSrc.has(s.id));
   if(rest.length)grpRows.push(`<div><div class="sub" style="font-size:11px;margin-bottom:4px;font-weight:600">Lainnya</div><div class="chk-grid">${rest.map(mkChip).join('')}</div></div>`);
@@ -1873,11 +2033,11 @@ function render(){
 function renderSettings(){
   const cfg=S.config, E=S.env||{}, LL=S.listen||{};
   $('#pullWarn').innerHTML=!(cfg.pullSchedule&&cfg.pullSchedule.enabled)
-    ? `<span class="badge fl">Update DB otomatis mati</span>`
-    : `<span class="badge good">${ICON('check')}Aktif · update DB berikutnya ${S.next_pull?esc(S.next_pull.slice(11,16)):'-'}</span>`;
+    ? `<span class="badge fl">${esc(t('pullOff'))}</span>`
+    : `<span class="badge good">${ICON('check')}${esc(t('pullNext'))} ${S.next_pull?esc(S.next_pull.slice(11,16)):'-'}</span>`;
   $('#liveWarn').innerHTML=!cfg.schedule.enabled
-    ? `<span class="badge fl">${ICON('alert')}Jadwal kirim masih MATI</span>`
-    : `<span class="badge good">${ICON('check')}Aktif · kirim berikutnya ${S.next_run?esc(S.next_run.slice(11,16)):'-'}</span>`;
+    ? `<span class="badge fl">${ICON('alert')}${esc(t('sendOff'))}</span>`
+    : `<span class="badge good">${ICON('check')}${esc(t('sendNext'))} ${S.next_run?esc(S.next_run.slice(11,16)):'-'}</span>`;
 
   const pTimesHtml=((cfg.pullSchedule&&cfg.pullSchedule.times)||[]).map(t=>`<span class="chip">${ICON('clock')}${esc(t)}<button class="btn xs ghost" data-pdel="${esc(t)}" style="padding:0 2px">${ICON('x')}</button></span>`).join('')||'<span class="sub">Belum ada jam</span>';
   if(sig.ptimes!==pTimesHtml){$('#pullTimes').innerHTML=pTimesHtml;sig.ptimes=pTimesHtml;}
@@ -2004,6 +2164,8 @@ else setDockOpen(true);
 initDockResizers();
 buildStaticForms();
 initEvents();
+$('#langSw').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang);};
+applyLang();
 tick();
 </script>
 </body>
